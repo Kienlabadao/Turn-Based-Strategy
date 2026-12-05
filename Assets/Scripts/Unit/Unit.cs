@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class Unit : MonoBehaviour {
     private const float STOPPING_DISTANCE = .1f;
@@ -29,15 +28,9 @@ public class Unit : MonoBehaviour {
                 transform.position = targetPosition;
             }
         }
-
-        if (Mouse.current.leftButton.wasPressedThisFrame) {
-            if (PointerHandler.Instance.TryGetPosition(out Vector3 position)) {
-                SetTargetPosition(position);
-            }
-        }
     }
 
-    private void SetTargetPosition(Vector3 targetPosition) {
+    public void SetTargetPosition(Vector3 targetPosition) {
         this.targetPosition = targetPosition;
 
         istargetPositionReached = false;
