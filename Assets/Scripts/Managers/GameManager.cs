@@ -1,17 +1,14 @@
 using UnityEngine;
 
 public class GameManager : MonoBehaviour {
-    [SerializeField] private GridDebugObject gridDebugObject;
-    [SerializeField] private Transform gridContainer;
+    public static GameManager Instance { get; private set; }
 
-    private GridSystem gridSystem;
-
-    private void Start() {
-        gridSystem = new GridSystem(10, 10, 2f);
-        gridSystem.CreateDebugObjects(gridDebugObject, gridContainer);
-    }
-
-    private void Update() {
-        Debug.Log(gridSystem.GetGridPosition(PointerHandler.Instance.transform.position));
+    private void Awake() {
+        if (Instance != null && Instance != this) {
+            Debug.LogError($"There is more than one GameManager instance! {transform} - {Instance}");
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
     }
 }

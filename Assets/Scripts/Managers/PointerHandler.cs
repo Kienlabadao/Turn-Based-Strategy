@@ -12,6 +12,8 @@ public class PointerHandler : MonoBehaviour {
     private void Awake() {
         if (Instance != null && Instance != this) {
             Debug.LogError($"There is more than one PointerHandler instance! {transform} - {Instance}");
+            Destroy(gameObject);
+            return;
         }
         Instance = this;
     }

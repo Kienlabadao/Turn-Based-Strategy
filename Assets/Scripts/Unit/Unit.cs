@@ -7,9 +7,20 @@ public class Unit : MonoBehaviour {
     [SerializeField] private float rotateSpeed = 360f;
 
     private Vector3 targetPosition;
+    private GridPosition gridPosition;
     private bool istargetPositionReached = true;
 
+    private void Start() {
+        gridPosition = GridManager.Instance.GetGridPosition(transform.position);
+
+        GridManager.Instance.SetUnitAtGridPosition(gridPosition, this);
+    }
+
     private void Update() {
+        HandleMovement();
+    }
+
+    private void HandleMovement() {
         if (!istargetPositionReached) {
             Vector3 moveDirection = (targetPosition - transform.position).normalized;
 
@@ -21,6 +32,13 @@ public class Unit : MonoBehaviour {
                 targetRotation,
                 rotateSpeed * Time.deltaTime
             );
+
+            GridPosition newGridPosition = GridManager.Instance.GetGridPosition(transform.position);
+            if (newGridPosition != gridPosition) {
+                GridManager.Instance.MoveUnitGridPosition(this, gridPosition, newGridPosition);
+
+                gridPosition = newGridPosition;
+            }
 
             if (Vector3.Distance(targetPosition, transform.position) <= STOPPING_DISTANCE) {
                 istargetPositionReached = true;

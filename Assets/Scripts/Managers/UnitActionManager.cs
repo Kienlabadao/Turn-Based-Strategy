@@ -15,6 +15,8 @@ public class UnitActionManager : MonoBehaviour {
     private void Awake() {
         if (Instance != null && Instance != this) {
             Debug.LogError($"There is more than one UnitActionManager instance! {transform} - {Instance}");
+            Destroy(gameObject);
+            return;
         }
         Instance = this;
     }
