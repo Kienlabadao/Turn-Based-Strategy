@@ -8,7 +8,7 @@ public class Unit : MonoBehaviour {
 
     private Vector3 targetPosition;
     private GridPosition gridPosition;
-    private bool istargetPositionReached = true;
+    private bool isTargetPositionReached = true;
 
     private void Start() {
         gridPosition = GridManager.Instance.GetGridPosition(transform.position);
@@ -21,7 +21,7 @@ public class Unit : MonoBehaviour {
     }
 
     private void HandleMovement() {
-        if (!istargetPositionReached) {
+        if (!isTargetPositionReached) {
             Vector3 moveDirection = (targetPosition - transform.position).normalized;
 
             transform.position += moveSpeed * Time.deltaTime * moveDirection;
@@ -41,7 +41,7 @@ public class Unit : MonoBehaviour {
             }
 
             if (Vector3.Distance(targetPosition, transform.position) <= STOPPING_DISTANCE) {
-                istargetPositionReached = true;
+                isTargetPositionReached = true;
 
                 transform.position = targetPosition;
             }
@@ -51,10 +51,10 @@ public class Unit : MonoBehaviour {
     public void SetTargetPosition(Vector3 targetPosition) {
         this.targetPosition = targetPosition;
 
-        istargetPositionReached = false;
+        isTargetPositionReached = false;
     }
 
     public bool IsWalking() {
-        return !istargetPositionReached;
+        return !isTargetPositionReached;
     }
 }
