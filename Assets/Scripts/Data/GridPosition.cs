@@ -10,7 +10,7 @@ public struct GridPosition : IEquatable<GridPosition> {
         this.z = z;
     }
 
-    public Vector3 GetVector3() {
+    public readonly Vector3 GetVector3() {
         return new Vector3(x, 0f, z);
     }
 
@@ -24,6 +24,18 @@ public struct GridPosition : IEquatable<GridPosition> {
 
     public static bool operator !=(GridPosition a, GridPosition b) {
         return !(a == b);
+    }
+
+    public static GridPosition operator +(GridPosition a, GridPosition b) {
+        return new GridPosition(a.x + b.x, a.z + b.z);
+    }
+
+    public static GridPosition operator -(GridPosition a, GridPosition b) {
+        return new GridPosition(a.x - b.x, a.z - b.z);
+    }
+
+    public static GridPosition operator *(GridPosition a, GridPosition b) {
+        return new GridPosition(a.x * b.x, a.z * b.z);
     }
 
     public override readonly bool Equals(object obj) {

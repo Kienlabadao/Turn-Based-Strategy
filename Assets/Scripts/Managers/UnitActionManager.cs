@@ -12,6 +12,8 @@ public class UnitActionManager : MonoBehaviour {
 
     [SerializeField] private Unit selectedUnit;
 
+    private bool isBusy = false;
+
     private void Awake() {
         if (Instance != null && Instance != this) {
             Debug.LogError($"There is more than one UnitActionManager instance! {transform} - {Instance}");
@@ -22,13 +24,29 @@ public class UnitActionManager : MonoBehaviour {
     }
 
     private void Update() {
+        if (isBusy) {
+            return;
+        }
+
         if (Mouse.current.leftButton.wasPressedThisFrame) {
             if (!TryHandleUnitSelection()) {
                 if (selectedUnit != null &&
                     PointerHandler.Instance.TryGetPositionOnFloor(out Vector3 position)
                 ) {
-                    selectedUnit.SetTargetPosition(position);
+                    SetBusy();
+
+                    GridPosition gridPosition = GridManager.Instance.GetGridPosition(position);
+
+                    selectedUnit.TryMove(gridPosition, SetIdle);
                 }
+            }
+        }
+
+        if (Mouse.current.rightButton.wasPressedThisFrame) {
+            if (selectedUnit) {
+                SetBusy();
+
+                selectedUnit.Spin(SetIdle);
             }
         }
     }
@@ -49,6 +67,14 @@ public class UnitActionManager : MonoBehaviour {
         OnSelectedUnitChanged?.Invoke(this, new OnSelectedUnitChangedEventArgs {
             selectedUnit = selectedUnit
         });
+    }
+
+    private void SetBusy() {
+        isBusy = true;
+    }
+
+    private void SetIdle() {
+        isBusy = false;
     }
 
     public Unit GetSelectedUnit() {

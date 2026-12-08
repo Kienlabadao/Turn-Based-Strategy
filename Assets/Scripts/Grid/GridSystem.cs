@@ -3,13 +3,19 @@ using UnityEngine;
 public class GridSystem {
     private readonly int width;
     private readonly int height;
-    private readonly float cellSize;
+    private readonly int cellSize;
     private readonly bool centerAtOrigin;
     private readonly int xOffset;
     private readonly int zOffset;
     private readonly GridObject[,] gridObjectArray;
 
-    public GridSystem(int width, int height, float cellSize, bool centerAtOrigin = false) {
+    public GridSystem(
+        int width,
+        int height,
+        int cellSize,
+        bool centerAtOrigin = false,
+        Transform parent = null
+    ) {
         this.width = width;
         this.height = height;
         this.cellSize = cellSize;
@@ -29,7 +35,8 @@ public class GridSystem {
 
                 GridPosition gridPosition = new GridPosition(x, z);
 
-                gridObjectArray[widthIndex, heightIndex] = new GridObject(this, gridPosition);
+                gridObjectArray[widthIndex, heightIndex] =
+                    GridObject.CreateGridObject(this, gridPosition, parent);
             }
         }
     }
@@ -40,10 +47,6 @@ public class GridSystem {
 
     public Vector3 GetWorldPosition(GridPosition gridPosition) {
         return gridPosition.GetVector3() * cellSize;
-    }
-
-    public Vector3 GetWorldPosition(GridObject gridObject) {
-        return GetWorldPosition(gridObject.GetGridPosition());
     }
 
     public GridPosition GetGridPosition(Vector3 worldPosition) {
@@ -58,23 +61,21 @@ public class GridSystem {
     }
 
     public GridObject GetRandomGridObject() {
-        return gridObjectArray[Random.Range(0, width), Random.Range(0, height)];
+        return gridObjectArray[
+            UnityEngine.Random.Range(0, width),
+            UnityEngine.Random.Range(0, height)
+        ];
     }
 
-    public void CreateDebugObjects(GridDebugObject gridDebugPrefab, Transform parent = null) {
-        foreach (GridObject gridObject in gridObjectArray) {
-            GridPosition gridPosition = gridObject.GetGridPosition();
+    public bool IsValidGridPosition(GridPosition gridPosition) {
+        int x = gridPosition.x + xOffset;
+        int z = gridPosition.z + zOffset;
 
-            GridDebugObject gridDebugObject = Object.Instantiate(
-                    gridDebugPrefab,
-                    GetWorldPosition(gridPosition),
-                    Quaternion.identity,
-                    parent
-                );
-            gridDebugObject.name =
-                $"{nameof(GridDebugObject)}({gridPosition.x}:{gridPosition.z})(Clone)";
+        return x >= 0 && x < width &&
+               z >= 0 && z < height;
+    }
 
-            gridDebugObject.SetGridObject(gridObject);
-        }
+    public int GetCellSize() {
+        return cellSize;
     }
 }

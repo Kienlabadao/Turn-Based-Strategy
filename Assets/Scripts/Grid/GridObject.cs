@@ -1,25 +1,27 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
-public class GridObject {
+public class GridObject : MonoBehaviour {
     public event EventHandler<OnUnitListChangedEventArgs> OnUnitListChanged;
     public class OnUnitListChangedEventArgs : EventArgs {
         public List<Unit> unitList;
     }
 
-    private readonly GridSystem gridSystem;
-    private readonly GridPosition gridPosition;
+    private GridSystem gridSystem;
+    private GridPosition gridPosition;
     private List<Unit> unitList;
 
-    public GridObject(GridSystem gridSystem, GridPosition gridPosition) {
-        this.gridSystem = gridSystem;
-        this.gridPosition = gridPosition;
-
+    private void Awake() {
         unitList = new List<Unit>();
     }
 
     public GridPosition GetGridPosition() {
         return gridPosition;
+    }
+
+    public int GetCellSize() {
+        return gridSystem.GetCellSize();
     }
 
     public void AddUnit(Unit unit) {
@@ -53,5 +55,24 @@ public class GridObject {
         }
 
         return $"{gridPosition}{unitString}";
+    }
+
+    public static GridObject CreateGridObject(
+        GridSystem gridSystem,
+        GridPosition gridPosition,
+        Transform parent = null
+    ) {
+        GridObject gridObject = Instantiate(
+            SpawnDatabase.GetSpawnDatabaseSO().gridObjectPrefab,
+            gridSystem.GetWorldPosition(gridPosition),
+            Quaternion.identity,
+            parent
+        );
+
+        gridObject.name = $"{nameof(GridObject)}(x:{gridPosition.x}-z:{gridPosition.z})";
+        gridObject.gridSystem = gridSystem;
+        gridObject.gridPosition = gridPosition;
+
+        return gridObject;
     }
 }

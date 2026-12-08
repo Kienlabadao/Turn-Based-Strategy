@@ -4,7 +4,11 @@ using UnityEngine;
 public class GridManager : MonoBehaviour {
     public static GridManager Instance { get; private set; }
 
-    [SerializeField] private GridDebugObject gridDebugObject;
+    [SerializeField] private int width = 10;
+    [SerializeField] private int height = 10;
+    [SerializeField] private int cellSize = 2;
+    [SerializeField] private bool centerAtOrigin = false;
+    [SerializeField] private GridObjectVisual gridDebugObject;
 
     private GridSystem gridSystem;
 
@@ -16,8 +20,7 @@ public class GridManager : MonoBehaviour {
         }
         Instance = this;
 
-        gridSystem = new GridSystem(10, 10, 2f, true);
-        gridSystem.CreateDebugObjects(gridDebugObject, transform);
+        gridSystem = new GridSystem(width, height, cellSize, centerAtOrigin, transform);
     }
 
     public GridPosition GetGridPosition(Vector3 worldPosition) {
@@ -25,9 +28,7 @@ public class GridManager : MonoBehaviour {
     }
 
     public void SetUnitAtGridPosition(GridPosition gridPosition, Unit unit) {
-        GridObject gridObject = gridSystem.GetGridObject(gridPosition);
-
-        gridObject.AddUnit(unit);
+        gridSystem.GetGridObject(gridPosition).AddUnit(unit);
     }
 
     public List<Unit> GetUnitListAtGridPosition(GridPosition gridPosition) {
@@ -38,7 +39,23 @@ public class GridManager : MonoBehaviour {
         gridSystem.GetGridObject(gridPosition).RemoveUnit(unit);
     }
 
-    public void MoveUnitGridPosition(Unit unit, GridPosition fromGridPosition, GridPosition toGridPosition) {
+    public Vector3 GetWorldPosition(GridPosition gridPosition) {
+        return gridSystem.GetWorldPosition(gridPosition);
+    }
+
+    public bool IsValidGridPosition(GridPosition gridPosition) {
+        return gridSystem.IsValidGridPosition(gridPosition);
+    }
+
+    public bool HasAnyUnitOnGridPosition(GridPosition gridPosition) {
+        return gridSystem.GetGridObject(gridPosition).HasUnit();
+    }
+
+    public void MoveUnitGridPosition(
+        Unit unit,
+        GridPosition fromGridPosition,
+        GridPosition toGridPosition
+    ) {
         RemoveUnitAtGridPosition(fromGridPosition, unit);
         SetUnitAtGridPosition(toGridPosition, unit);
     }

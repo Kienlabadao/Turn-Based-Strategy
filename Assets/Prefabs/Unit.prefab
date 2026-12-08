@@ -114,6 +114,8 @@ GameObject:
   m_Component:
   - component: {fileID: 5773380915456775185}
   - component: {fileID: 1314524586578027116}
+  - component: {fileID: 1326839599791489547}
+  - component: {fileID: 7812162057964979387}
   - component: {fileID: 5429224001749748993}
   m_Layer: 7
   m_Name: Unit
@@ -151,8 +153,33 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a6fe8611463f9b54b8545072fba846a8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Unit
+--- !u!114 &1326839599791489547
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2410870751422487092}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72c0f0baa1f0a5b498f87ae8edb086b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MoveAction
   moveSpeed: 4
   rotateSpeed: 360
+  maxMoveDistance: 4
+--- !u!114 &7812162057964979387
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2410870751422487092}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bddc9e8f167816e4094373cfceb8f83c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpinAction
 --- !u!65 &5429224001749748993
 BoxCollider:
   m_ObjectHideFlags: 0
