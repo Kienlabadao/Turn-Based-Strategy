@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 public class UnitActionManager : MonoBehaviour {
@@ -8,10 +9,23 @@ public class UnitActionManager : MonoBehaviour {
     public event EventHandler<OnSelectedUnitChangedEventArgs> OnSelectedUnitChanged;
     public class OnSelectedUnitChangedEventArgs : EventArgs {
         public Unit selectedUnit;
+        public ActionSO selectedActionSO;
+    }
+    public event EventHandler<OnSelectedActionChangedEventArgs> OnSelectedActionChanged;
+    public class OnSelectedActionChangedEventArgs : EventArgs {
+        public Unit selectedUnit;
+        public ActionSO selectedActionSO;
+    }
+    public event EventHandler<OnBusyChangedEventArgs> OnBusyChanged;
+    public class OnBusyChangedEventArgs : EventArgs {
+        public bool isBusy;
     }
 
-    [SerializeField] private Unit selectedUnit;
+    [SerializeField] private ActionReferencesSO actionReferencesSO;
+    [SerializeField] private Unit defaultSelectedUnit;
 
+    private Unit selectedUnit;
+    private ActionSO selectedActionSO;
     private bool isBusy = false;
 
     private void Awake() {
@@ -21,6 +35,9 @@ public class UnitActionManager : MonoBehaviour {
             return;
         }
         Instance = this;
+
+        selectedUnit = defaultSelectedUnit;
+        selectedActionSO = actionReferencesSO.moveActionSO;
     }
 
     private void Update() {
@@ -28,31 +45,21 @@ public class UnitActionManager : MonoBehaviour {
             return;
         }
 
-        if (Mouse.current.leftButton.wasPressedThisFrame) {
-            if (!TryHandleUnitSelection()) {
-                if (selectedUnit != null &&
-                    PointerHandler.Instance.TryGetPositionOnFloor(out Vector3 position)
-                ) {
-                    SetBusy();
-
-                    GridPosition gridPosition = GridManager.Instance.GetGridPosition(position);
-
-                    selectedUnit.TryMove(gridPosition, SetIdle);
-                }
+        if (Mouse.current.leftButton.wasPressedThisFrame &&
+            !EventSystem.current.IsPointerOverGameObject()
+        ) {
+            if (TryHandleUnitSelection()) {
+                return;
             }
-        }
 
-        if (Mouse.current.rightButton.wasPressedThisFrame) {
-            if (selectedUnit) {
-                SetBusy();
-
-                selectedUnit.Spin(SetIdle);
+            if (TryHandleSelectedAction()) {
+                return;
             }
         }
     }
 
     private bool TryHandleUnitSelection() {
-        if (PointerHandler.Instance.TryGetUnit(out Unit unit)) {
+        if (PointerHandler.Instance.TryGetUnit(out Unit unit) && unit != selectedUnit) {
             SetSelectedUnit(unit);
 
             return true;
@@ -61,23 +68,71 @@ public class UnitActionManager : MonoBehaviour {
         }
     }
 
+    private bool TryHandleSelectedAction() {
+        if (selectedUnit != null &&
+            PointerHandler.Instance.TryGetPositionOnFloor(out Vector3 position)
+        ) {
+            GridPosition gridPosition = GridManager.Instance.GetGridPosition(position);
+
+            if (selectedUnit.IsValidActionGridPosition(selectedActionSO, gridPosition)) {
+                if (selectedUnit.TrySpendActionPointsToTakeAction(
+                    selectedActionSO,
+                    gridPosition,
+                    SetIdle
+                )) {
+                    SetBusy();
+
+                    return true;
+                }
+            }
+
+            return false;
+        } else {
+            return false;
+        }
+    }
+
     private void SetSelectedUnit(Unit selectedUnit) {
         this.selectedUnit = selectedUnit;
 
+        SetSelectedActionSO(actionReferencesSO.moveActionSO);
+
         OnSelectedUnitChanged?.Invoke(this, new OnSelectedUnitChangedEventArgs {
-            selectedUnit = selectedUnit
+            selectedUnit = selectedUnit,
+            selectedActionSO = selectedActionSO
+        });
+    }
+
+    public void SetSelectedActionSO(ActionSO selectedActionSO) {
+        this.selectedActionSO = selectedActionSO;
+
+        OnSelectedActionChanged?.Invoke(this, new OnSelectedActionChangedEventArgs {
+            selectedUnit = selectedUnit,
+            selectedActionSO = selectedActionSO
         });
     }
 
     private void SetBusy() {
         isBusy = true;
+
+        OnBusyChanged?.Invoke(this, new OnBusyChangedEventArgs {
+            isBusy = isBusy
+        });
     }
 
     private void SetIdle() {
         isBusy = false;
+
+        OnBusyChanged?.Invoke(this, new OnBusyChangedEventArgs {
+            isBusy = isBusy
+        });
     }
 
     public Unit GetSelectedUnit() {
         return selectedUnit;
+    }
+
+    public ActionSO GetSelectedActionSO() {
+        return selectedActionSO;
     }
 }

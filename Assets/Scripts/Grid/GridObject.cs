@@ -10,11 +10,7 @@ public class GridObject : MonoBehaviour {
 
     private GridSystem gridSystem;
     private GridPosition gridPosition;
-    private List<Unit> unitList;
-
-    private void Awake() {
-        unitList = new List<Unit>();
-    }
+    private List<Unit> unitList = new List<Unit>();
 
     public GridPosition GetGridPosition() {
         return gridPosition;
@@ -63,7 +59,7 @@ public class GridObject : MonoBehaviour {
         Transform parent = null
     ) {
         GridObject gridObject = Instantiate(
-            SpawnDatabase.GetSpawnDatabaseSO().gridObjectPrefab,
+            GameReferences.GetGameReferencesSO().gridObjectPrefab,
             gridSystem.GetWorldPosition(gridPosition),
             Quaternion.identity,
             parent

@@ -12,6 +12,8 @@ public class GridObjectVisual : MonoBehaviour {
 
     private void Start() {
         UnitActionManager.Instance.OnSelectedUnitChanged += UnitActionManager_OnSelectedUnitChanged;
+        UnitActionManager.Instance.OnSelectedActionChanged += UnitActionManager_OnSelectedActionChanged;
+        UnitActionManager.Instance.OnBusyChanged += UnitActionManager_OnBusyChanged;
 
         int cellSize = gridObject.GetCellSize();
         float textTransformSize = cellSize - ((cellSize / 10f) * 2f);
@@ -20,23 +22,45 @@ public class GridObjectVisual : MonoBehaviour {
         highlightTransform.localScale = new Vector3(cellSize, cellSize, cellSize);
 
         UpdateText();
-        UpdateHighlightVisual();
-    }
-
-    private void Update() {
-        UpdateHighlightVisual();
+        UpdateHighlightVisual(
+            UnitActionManager.Instance.GetSelectedUnit(),
+            UnitActionManager.Instance.GetSelectedActionSO()
+        );
     }
 
     private void OnDestroy() {
         gridObject.OnUnitListChanged -= GridObject_OnUnitListChanged;
         UnitActionManager.Instance.OnSelectedUnitChanged -= UnitActionManager_OnSelectedUnitChanged;
+        UnitActionManager.Instance.OnSelectedActionChanged -= UnitActionManager_OnSelectedActionChanged;
+        UnitActionManager.Instance.OnBusyChanged -= UnitActionManager_OnBusyChanged;
     }
 
     private void UnitActionManager_OnSelectedUnitChanged(
         object sender,
         UnitActionManager.OnSelectedUnitChangedEventArgs e
     ) {
-        UpdateHighlightVisual();
+        UpdateHighlightVisual(e.selectedUnit, e.selectedActionSO);
+    }
+
+    private void UnitActionManager_OnSelectedActionChanged(
+        object sender,
+        UnitActionManager.OnSelectedActionChangedEventArgs e
+    ) {
+        UpdateHighlightVisual(e.selectedUnit, e.selectedActionSO);
+    }
+
+    private void UnitActionManager_OnBusyChanged(
+        object sender,
+        UnitActionManager.OnBusyChangedEventArgs e
+    ) {
+        if (e.isBusy) {
+            HideHighlightVisual();
+        } else {
+            UpdateHighlightVisual(
+                UnitActionManager.Instance.GetSelectedUnit(),
+                UnitActionManager.Instance.GetSelectedActionSO()
+            );
+        }
     }
 
     private void GridObject_OnUnitListChanged(object sender, GridObject.OnUnitListChangedEventArgs e) {
@@ -47,11 +71,9 @@ public class GridObjectVisual : MonoBehaviour {
         textMeshPro.text = gridObject.ToString();
     }
 
-    private void UpdateHighlightVisual() {
-        Unit selectedUnit = UnitActionManager.Instance.GetSelectedUnit();
-
+    private void UpdateHighlightVisual(Unit selectedUnit, ActionSO selectedActionSO) {
         if (selectedUnit != null && selectedUnit.IsValidActionGridPosition(
-            gridObject.GetGridPosition()
+            selectedActionSO, gridObject.GetGridPosition()
         )) {
             ShowHighlightVisual();
         } else {

@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62b4341fd5975da43ab56e8d6c96d7b9, type: 3}
+  m_Name: _ActionReferencesSO
+  m_EditorClassIdentifier: Assembly-CSharp::ActionRefsSO
+  moveActionSO: {fileID: 11400000, guid: ef5a86f5246e09b4598b2a50474bcc07, type: 2}
+  spinActionSO: {fileID: 11400000, guid: c75369e6ebd07b64b8458308fe8bdebf, type: 2}

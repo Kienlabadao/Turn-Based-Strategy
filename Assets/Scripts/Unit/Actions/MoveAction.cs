@@ -15,9 +15,9 @@ public class MoveAction : BaseAction {
 
     protected override void Awake() {
         base.Awake();
-    }
 
-    private void Start() {
+        // GridManager are set to executed first.
+        // And since position are set at default, these codes should run on awake
         gridPosition = GridManager.Instance.GetGridPosition(transform.position);
 
         GridManager.Instance.SetUnitAtGridPosition(gridPosition, unit);
@@ -58,17 +58,21 @@ public class MoveAction : BaseAction {
         }
     }
 
-    public void Move(GridPosition gridPosition, Action onActionComplete) {
+    protected override ActionSO GetActionSORef() {
+        return GameReferences.GetGameReferencesSO().actionReferencesSO.moveActionSO;
+    }
+
+    public override void TakeAction(GridPosition gridPosition, Action onActionComplete) {
         this.targetPosition = GridManager.Instance.GetWorldPosition(gridPosition);
 
         SetActive(onActionComplete);
     }
 
-    public bool IsValidActionGridPosition(GridPosition gridPosition) {
+    public override bool IsValidActionGridPosition(GridPosition gridPosition) {
         return GetValidActionGridPositionList().Contains(gridPosition);
     }
 
-    public List<GridPosition> GetValidActionGridPositionList() {
+    public override List<GridPosition> GetValidActionGridPositionList() {
         List<GridPosition> validActionGridPositionList = new List<GridPosition>();
 
         for (int x = -maxMoveDistance; x <= maxMoveDistance; x++) {
@@ -94,5 +98,9 @@ public class MoveAction : BaseAction {
         }
 
         return validActionGridPositionList;
+    }
+
+    public GridPosition GetGridPosition() {
+        return gridPosition;
     }
 }

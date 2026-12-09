@@ -10,6 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c1c3e222e72d75b40a48e0b35d3ce138, type: 3}
-  m_Name: SpawnDatabaseSO
+  m_Name: GameReferencesSO
   m_EditorClassIdentifier: Assembly-CSharp::SpawnDatabaseSO
   gridObjectPrefab: {fileID: 446342695390779824, guid: 62a8c8410444ce84894d6ec24a316483, type: 3}
+  actionReferencesSO: {fileID: 11400000, guid: afd7f58d3baa101409659c92f01ba5e7, type: 2}

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class SpinAction : BaseAction {
@@ -21,9 +22,21 @@ public class SpinAction : BaseAction {
         }
     }
 
-    public void Spin(Action onActionComplete) {
+    protected override ActionSO GetActionSORef() {
+        return GameReferences.GetGameReferencesSO().actionReferencesSO.spinActionSO;
+    }
+
+    public override void TakeAction(GridPosition _, Action onActionComplete) {
         SetActive(onActionComplete);
 
         totalSpinAmount = 0f;
+    }
+
+    public override List<GridPosition> GetValidActionGridPositionList() {
+        List<GridPosition> validActionGridPositionList = new List<GridPosition> {
+            unit.GetGridPosition()
+        };
+
+        return validActionGridPositionList;
     }
 }

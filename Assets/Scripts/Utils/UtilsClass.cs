@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class UtilsClass {
+public static class UtilsClass {
     public static Vector3 GetPointerWorldPosition() {
         Vector3 mouseWorldPosition = Camera.main.ScreenToWorldPoint(Pointer.current.position.ReadValue());
         mouseWorldPosition.z = 0;

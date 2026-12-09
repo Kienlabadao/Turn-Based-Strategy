@@ -3,7 +3,7 @@ using UnityEngine;
 public class GameManager : MonoBehaviour {
     public static GameManager Instance { get; private set; }
 
-    [SerializeField] private SpawnDatabaseSO spawnDatabaseSO;
+    [SerializeField] private GameReferencesSO gameReferencesSO;
 
     private void Awake() {
         if (Instance != null && Instance != this) {
@@ -13,6 +13,6 @@ public class GameManager : MonoBehaviour {
         }
         Instance = this;
 
-        SpawnDatabase.Initialize(spawnDatabaseSO);
+        GameReferences.Initialize(gameReferencesSO);
     }
 }
