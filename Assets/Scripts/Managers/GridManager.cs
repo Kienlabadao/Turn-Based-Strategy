@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 public class GridManager : MonoBehaviour {
@@ -28,15 +27,21 @@ public class GridManager : MonoBehaviour {
     }
 
     public void SetUnitAtGridPosition(GridPosition gridPosition, Unit unit) {
-        gridSystem.GetGridObject(gridPosition).AddUnit(unit);
+        gridSystem.GetGridObject(gridPosition).SetUnit(unit);
     }
 
-    public List<Unit> GetUnitListAtGridPosition(GridPosition gridPosition) {
-        return gridSystem.GetGridObject(gridPosition).GetUnitList();
+    public Unit GetUnitAtGridPosition(GridPosition gridPosition) {
+        return gridSystem.GetGridObject(gridPosition).GetUnit();
     }
 
-    public void RemoveUnitAtGridPosition(GridPosition gridPosition, Unit unit) {
-        gridSystem.GetGridObject(gridPosition).RemoveUnit(unit);
+    public bool TryGetUnitAtGridPosition(GridPosition gridPosition, out Unit unit) {
+        unit = GetUnitAtGridPosition(gridPosition);
+
+        return unit != null;
+    }
+
+    public void ClearUnitAtGridPosition(GridPosition gridPosition) {
+        gridSystem.GetGridObject(gridPosition).ClearUnit();
     }
 
     public Vector3 GetWorldPosition(GridPosition gridPosition) {
@@ -56,7 +61,7 @@ public class GridManager : MonoBehaviour {
         GridPosition fromGridPosition,
         GridPosition toGridPosition
     ) {
-        RemoveUnitAtGridPosition(fromGridPosition, unit);
+        ClearUnitAtGridPosition(fromGridPosition);
         SetUnitAtGridPosition(toGridPosition, unit);
     }
 }

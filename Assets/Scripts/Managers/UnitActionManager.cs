@@ -37,11 +37,21 @@ public class UnitActionManager : MonoBehaviour {
         Instance = this;
 
         selectedUnit = defaultSelectedUnit;
-        selectedActionSO = actionReferencesSO.moveActionSO;
+        selectedActionSO = selectedUnit != null ?
+            selectedUnit.GetActionSOArray()[0] :
+            null;
+    }
+
+    private void Start() {
+        TurnManager.Instance.OnTurnEnded += TurnManager_OnTurnEnded;
     }
 
     private void Update() {
         if (isBusy) {
+            return;
+        }
+
+        if (!TurnManager.Instance.IsPlayerTurn()) {
             return;
         }
 
@@ -58,8 +68,19 @@ public class UnitActionManager : MonoBehaviour {
         }
     }
 
+    private void OnDestroy() {
+        TurnManager.Instance.OnTurnEnded -= TurnManager_OnTurnEnded;
+    }
+
+    private void TurnManager_OnTurnEnded(object sender, TurnManager.OnTurnEndedEventArgs e) {
+        SetSelectedUnit(null);
+    }
+
     private bool TryHandleUnitSelection() {
-        if (PointerHandler.Instance.TryGetUnit(out Unit unit) && unit != selectedUnit) {
+        if (PointerHandler.Instance.TryGetUnit(out Unit unit) &&
+            !unit.IsEnemy() &&
+            unit != selectedUnit
+        ) {
             SetSelectedUnit(unit);
 
             return true;
@@ -95,7 +116,11 @@ public class UnitActionManager : MonoBehaviour {
     private void SetSelectedUnit(Unit selectedUnit) {
         this.selectedUnit = selectedUnit;
 
-        SetSelectedActionSO(actionReferencesSO.moveActionSO);
+        SetSelectedActionSO(
+            selectedUnit != null ?
+            selectedUnit.GetActionSOArray()[0] :
+            null
+        );
 
         OnSelectedUnitChanged?.Invoke(this, new OnSelectedUnitChangedEventArgs {
             selectedUnit = selectedUnit,

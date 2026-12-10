@@ -15,3 +15,4 @@ MonoBehaviour:
   actionName: Spin
   sprite: {fileID: 0}
   baseActionPointsCost: 0
+  sortOrder: 3

@@ -27,7 +27,7 @@ public class ActionPointsUI : MonoBehaviour {
         object sender,
         Unit.OnAnyActionPointsChangedEventArgs e
     ) {
-        UpdateVisibility(sender as Unit);
+        UpdateVisibility();
     }
 
     private void Show(Unit selectedUnit) {

@@ -14,3 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ActionRefsSO
   moveActionSO: {fileID: 11400000, guid: ef5a86f5246e09b4598b2a50474bcc07, type: 2}
   spinActionSO: {fileID: 11400000, guid: c75369e6ebd07b64b8458308fe8bdebf, type: 2}
+  shootActionSO: {fileID: 11400000, guid: 23760a0a6d4e46343b3674105f04b1df, type: 2}

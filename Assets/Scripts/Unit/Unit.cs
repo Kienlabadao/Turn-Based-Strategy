@@ -1,46 +1,64 @@
 using System;
 using UnityEngine;
 
-[RequireComponent(typeof(MoveAction))]
 public class Unit : MonoBehaviour {
+    [SerializeField] private bool isEnemy = false;
     [SerializeField] private int actionPointsMax = 2;
+    [SerializeField] private SortOrder actionSortOrder = SortOrder.Ascending;
 
     public static event EventHandler<OnAnyActionPointsChangedEventArgs> OnAnyActionPointsChanged;
     public class OnAnyActionPointsChangedEventArgs : EventArgs {
         public int actionPoints;
     }
 
-    private MoveAction moveAction;
+    private GridPosition gridPosition;
     private BaseAction[] baseActionArray;
     private ActionSO[] actionSOArray;
     private int actionPoints;
 
     private void Awake() {
-        moveAction = GetComponent<MoveAction>();
         baseActionArray = GetComponents<BaseAction>();
 
         actionSOArray = new ActionSO[baseActionArray.Length];
         actionPoints = actionPointsMax;
 
         for (int i = 0; i < baseActionArray.Length; i++) {
-            actionSOArray[i] = baseActionArray[i].GetActionSO();
+            BaseAction baseAction = baseActionArray[i];
+
+            actionSOArray[i] = baseAction.GetActionSO();
         }
+
+        Array.Sort(actionSOArray, (a, b) => actionSortOrder == SortOrder.Ascending
+            ? a.sortOrder.CompareTo(b.sortOrder)
+            : b.sortOrder.CompareTo(a.sortOrder)
+        );
+
+        // GridManager are set to executed first.
+        // And since position are set at default, these codes should run on awake
+        gridPosition = GridManager.Instance.GetGridPosition(transform.position);
+
+        GridManager.Instance.SetUnitAtGridPosition(gridPosition, this);
+        transform.position = GridManager.Instance.GetWorldPosition(gridPosition);
     }
 
     private void Start() {
-        TurnManager.Instance.OnNewTurn += TurnManager_OnNewTurn;
+        TurnManager.Instance.OnTurnEnded += TurnManager_OnTurnEnded;
     }
 
     private void OnDestroy() {
-        TurnManager.Instance.OnNewTurn -= TurnManager_OnNewTurn;
+        TurnManager.Instance.OnTurnEnded -= TurnManager_OnTurnEnded;
     }
 
-    private void TurnManager_OnNewTurn(object sender, TurnManager.OnNewTurnEventArgs e) {
-        actionPoints = actionPointsMax;
+    private void TurnManager_OnTurnEnded(object sender, TurnManager.OnTurnEndedEventArgs e) {
+        if ((IsEnemy() && !e.isPlayerTurn) ||
+            (!IsEnemy() && e.isPlayerTurn)
+        ) {
+            actionPoints = actionPointsMax;
 
-        OnAnyActionPointsChanged?.Invoke(this, new OnAnyActionPointsChangedEventArgs {
-            actionPoints = actionPoints
-        });
+            OnAnyActionPointsChanged?.Invoke(this, new OnAnyActionPointsChangedEventArgs {
+                actionPoints = actionPoints
+            });
+        }
     }
 
     private BaseAction GetAction(ActionSO actionSO) {
@@ -87,10 +105,6 @@ public class Unit : MonoBehaviour {
         }
     }
 
-    public bool IsWalking() {
-        return moveAction.IsActive();
-    }
-
     public bool IsValidActionGridPosition(ActionSO actionSO, GridPosition gridPosition) {
         return GetAction(actionSO).IsValidActionGridPosition(gridPosition);
     }
@@ -100,10 +114,22 @@ public class Unit : MonoBehaviour {
     }
 
     public GridPosition GetGridPosition() {
-        return moveAction.GetGridPosition();
+        return gridPosition;
+    }
+
+    public Vector3 GetWorldPosition() {
+        return GridManager.Instance.GetWorldPosition(gridPosition);
+    }
+
+    public void SetGridPosition(GridPosition gridPosition) {
+        this.gridPosition = gridPosition;
     }
 
     public int GetActionPoints() {
         return actionPoints;
+    }
+
+    public bool IsEnemy() {
+        return isEnemy;
     }
 }

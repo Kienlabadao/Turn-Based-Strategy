@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public struct GridPosition : IEquatable<GridPosition> {
@@ -50,5 +51,44 @@ public struct GridPosition : IEquatable<GridPosition> {
 
     public readonly bool Equals(GridPosition other) {
         return this == other;
+    }
+
+    public static List<GridPosition> GetGridPositionsInChebyshevDistance(
+        GridPosition centerGridPosition,
+        int maxDistance
+    ) {
+        List<GridPosition> gridPositionList = new List<GridPosition>();
+
+        for (int x = -maxDistance; x <= maxDistance; x++) {
+            for (int z = -maxDistance; z <= maxDistance; z++) {
+                GridPosition offsetGridPosition = new GridPosition(x, z);
+                GridPosition gridPosition = centerGridPosition + offsetGridPosition;
+
+                gridPositionList.Add(gridPosition);
+            }
+        }
+
+        return gridPositionList;
+    }
+
+    public static List<GridPosition> GetGridPositionsInManhattanDistance(
+        GridPosition centerGridPosition,
+        int maxDistance
+    ) {
+        List<GridPosition> gridPositionList = new List<GridPosition>();
+
+        for (int x = -maxDistance; x <= maxDistance; x++) {
+            for (int z = -maxDistance; z <= maxDistance; z++) {
+                GridPosition offsetGridPosition = new GridPosition(x, z);
+                GridPosition gridPosition = centerGridPosition + offsetGridPosition;
+
+                int manhattanDistance = Mathf.Abs(x) + Mathf.Abs(z);
+                if (manhattanDistance <= maxDistance) {
+                    gridPositionList.Add(gridPosition);
+                }
+            }
+        }
+
+        return gridPositionList;
     }
 }

@@ -1,16 +1,15 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class GridObject : MonoBehaviour {
-    public event EventHandler<OnUnitListChangedEventArgs> OnUnitListChanged;
-    public class OnUnitListChangedEventArgs : EventArgs {
-        public List<Unit> unitList;
+    public event EventHandler<OnUnitChangedEventArgs> OnUnitChanged;
+    public class OnUnitChangedEventArgs : EventArgs {
+        public Unit unit;
     }
 
     private GridSystem gridSystem;
     private GridPosition gridPosition;
-    private List<Unit> unitList = new List<Unit>();
+    private Unit unit;
 
     public GridPosition GetGridPosition() {
         return gridPosition;
@@ -20,37 +19,38 @@ public class GridObject : MonoBehaviour {
         return gridSystem.GetCellSize();
     }
 
-    public void AddUnit(Unit unit) {
-        unitList.Add(unit);
+    public void SetUnit(Unit unit) {
+        if (this.unit != null) {
+            throw new InvalidOperationException(
+                $"Cannot set unit at grid object {this} because a unit is already assigned."
+            );
+        }
 
-        OnUnitListChanged?.Invoke(this, new OnUnitListChangedEventArgs {
-            unitList = GetUnitList()
+        this.unit = unit;
+
+        OnUnitChanged?.Invoke(this, new OnUnitChangedEventArgs {
+            unit = unit
         });
     }
 
-    public void RemoveUnit(Unit unit) {
-        unitList.Remove(unit);
+    public void ClearUnit() {
+        unit = null;
 
-        OnUnitListChanged?.Invoke(this, new OnUnitListChangedEventArgs {
-            unitList = GetUnitList()
+        OnUnitChanged?.Invoke(this, new OnUnitChangedEventArgs {
+            unit = unit
         });
     }
 
-    public List<Unit> GetUnitList() {
-        return new List<Unit>(unitList);
+    public Unit GetUnit() {
+        return unit;
     }
 
     public bool HasUnit() {
-        return unitList.Count > 0;
+        return unit != null;
     }
 
     public override string ToString() {
-        string unitString = null;
-        foreach (Unit unit in unitList) {
-            unitString += $"\n{unit}";
-        }
-
-        return $"{gridPosition}{unitString}";
+        return $"{gridPosition}{(unit != null ? $"\n{unit}" : null)}";
     }
 
     public static GridObject CreateGridObject(

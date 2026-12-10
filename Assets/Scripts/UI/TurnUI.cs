@@ -5,6 +5,9 @@ using UnityEngine.UI;
 public class TurnUI : MonoBehaviour {
     [SerializeField] private Button endTurnButton;
     [SerializeField] private TextMeshProUGUI turnNumberText;
+    [SerializeField] private TextMeshProUGUI turnIndicatorText;
+    [SerializeField] private Color yourTurnColor;
+    [SerializeField] private Color otherTurnColor;
 
     private void Awake() {
         endTurnButton.onClick.AddListener(() => {
@@ -13,21 +16,36 @@ public class TurnUI : MonoBehaviour {
     }
 
     private void Start() {
-        TurnManager.Instance.OnNewTurn += TurnManager_OnNewTurn;
+        TurnManager.Instance.OnTurnEnded += TurnManager_OnTurnEnded;
 
-        UpdateTurn(TurnManager.Instance.GetTurnNumber());
+        UpdateVisual(
+            TurnManager.Instance.GetTurnNumber(),
+            TurnManager.Instance.IsPlayerTurn()
+        );
     }
 
     private void OnDestroy() {
-        TurnManager.Instance.OnNewTurn -= TurnManager_OnNewTurn;
+        TurnManager.Instance.OnTurnEnded -= TurnManager_OnTurnEnded;
     }
 
-    private void TurnManager_OnNewTurn(object sender, TurnManager.OnNewTurnEventArgs e) {
-        UpdateTurn(e.turnNumber);
+    private void TurnManager_OnTurnEnded(object sender, TurnManager.OnTurnEndedEventArgs e) {
+        UpdateVisual(e.turnNumber, e.isPlayerTurn);
     }
 
-    private void UpdateTurn(int turnNumber) {
+    private void UpdateVisual(int turnNumber, bool isPlayerTurn) {
         turnNumberText.text = $"TURN {turnNumber}";
+
+        if (isPlayerTurn) {
+            endTurnButton.gameObject.SetActive(true);
+
+            turnIndicatorText.text = $"Your Turn";
+            turnIndicatorText.color = yourTurnColor;
+        } else {
+            endTurnButton.gameObject.SetActive(false);
+
+            turnIndicatorText.text = $"Enemy Turn";
+            turnIndicatorText.color = otherTurnColor;
+        }
     }
 
     private void Show() {

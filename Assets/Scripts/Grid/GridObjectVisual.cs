@@ -7,7 +7,7 @@ public class GridObjectVisual : MonoBehaviour {
     [SerializeField] private Transform highlightTransform;
 
     private void Awake() {
-        gridObject.OnUnitListChanged += GridObject_OnUnitListChanged;
+        gridObject.OnUnitChanged += GridObject_OnUnitChanged;
     }
 
     private void Start() {
@@ -29,7 +29,7 @@ public class GridObjectVisual : MonoBehaviour {
     }
 
     private void OnDestroy() {
-        gridObject.OnUnitListChanged -= GridObject_OnUnitListChanged;
+        gridObject.OnUnitChanged -= GridObject_OnUnitChanged;
         UnitActionManager.Instance.OnSelectedUnitChanged -= UnitActionManager_OnSelectedUnitChanged;
         UnitActionManager.Instance.OnSelectedActionChanged -= UnitActionManager_OnSelectedActionChanged;
         UnitActionManager.Instance.OnBusyChanged -= UnitActionManager_OnBusyChanged;
@@ -63,7 +63,7 @@ public class GridObjectVisual : MonoBehaviour {
         }
     }
 
-    private void GridObject_OnUnitListChanged(object sender, GridObject.OnUnitListChangedEventArgs e) {
+    private void GridObject_OnUnitChanged(object sender, GridObject.OnUnitChangedEventArgs e) {
         UpdateText();
     }
 

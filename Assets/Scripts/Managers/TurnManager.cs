@@ -4,12 +4,14 @@ using UnityEngine;
 public class TurnManager : MonoBehaviour {
     public static TurnManager Instance { get; private set; }
 
-    public event EventHandler<OnNewTurnEventArgs> OnNewTurn;
-    public class OnNewTurnEventArgs : EventArgs {
+    public event EventHandler<OnTurnEndedEventArgs> OnTurnEnded;
+    public class OnTurnEndedEventArgs : EventArgs {
         public int turnNumber;
+        public bool isPlayerTurn;
     }
 
     private int turnNumber = 1;
+    private bool isPlayerTurn = true;
 
     private void Awake() {
         if (Instance != null && Instance != this) {
@@ -21,14 +23,20 @@ public class TurnManager : MonoBehaviour {
     }
 
     public void EndTurn() {
+        isPlayerTurn = !isPlayerTurn;
         turnNumber++;
 
-        OnNewTurn?.Invoke(this, new OnNewTurnEventArgs {
-            turnNumber = turnNumber
+        OnTurnEnded?.Invoke(this, new OnTurnEndedEventArgs {
+            turnNumber = turnNumber,
+            isPlayerTurn = isPlayerTurn
         });
     }
 
     public int GetTurnNumber() {
         return turnNumber;
+    }
+
+    public bool IsPlayerTurn() {
+        return isPlayerTurn;
     }
 }
