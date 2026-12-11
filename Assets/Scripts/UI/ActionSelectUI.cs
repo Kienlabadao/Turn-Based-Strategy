@@ -4,7 +4,7 @@ using UnityEngine;
 public class ActionSelectUI : MonoBehaviour {
     [SerializeField] private ActionSelectSingleUI actionSelectTemplate;
 
-    private readonly List<ActionSelectSingleUI> actionSelectSingleUIList = new List<ActionSelectSingleUI>();
+    private readonly List<ActionSelectSingleUI> actionSelectSingleUIList = new();
 
     private void Start() {
         UnitActionManager.Instance.OnSelectedUnitChanged += UnitActionManager_OnSelectedUnitChanged;

@@ -6,6 +6,10 @@ public class EnemyAIManager : MonoBehaviour {
 
     private void Start() {
         TurnManager.Instance.OnTurnEnded += TurnManager_OnTurnEnded;
+
+        if (!TurnManager.Instance.IsPlayerTurn()) {
+            StartEnemyTurn();
+        }
     }
 
     private void Update() {
@@ -24,6 +28,10 @@ public class EnemyAIManager : MonoBehaviour {
     }
 
     private void TurnManager_OnTurnEnded(object sender, EventArgs e) {
+        StartEnemyTurn();
+    }
+
+    private void StartEnemyTurn() {
         timer = 2f;
     }
 }

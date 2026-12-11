@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ActionSO
   actionName: Shoot
   sprite: {fileID: 0}
-  baseActionPointsCost: 1
+  baseActionPointsCost: 0
   sortOrder: 2

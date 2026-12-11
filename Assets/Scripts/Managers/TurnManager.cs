@@ -6,12 +6,14 @@ public class TurnManager : MonoBehaviour {
 
     public event EventHandler<OnTurnEndedEventArgs> OnTurnEnded;
     public class OnTurnEndedEventArgs : EventArgs {
-        public int turnNumber;
+        public int roundNumber;
         public bool isPlayerTurn;
     }
 
-    private int turnNumber = 1;
-    private bool isPlayerTurn = true;
+    [SerializeField] private bool isStartingAsPlayerTurn = true;
+
+    private int roundNumber = 1;
+    private bool isPlayerTurn;
 
     private void Awake() {
         if (Instance != null && Instance != this) {
@@ -20,20 +22,25 @@ public class TurnManager : MonoBehaviour {
             return;
         }
         Instance = this;
+
+        isPlayerTurn = isStartingAsPlayerTurn;
     }
 
     public void EndTurn() {
         isPlayerTurn = !isPlayerTurn;
-        turnNumber++;
+
+        if (isPlayerTurn == isStartingAsPlayerTurn) {
+            roundNumber++;
+        }
 
         OnTurnEnded?.Invoke(this, new OnTurnEndedEventArgs {
-            turnNumber = turnNumber,
+            roundNumber = roundNumber,
             isPlayerTurn = isPlayerTurn
         });
     }
 
-    public int GetTurnNumber() {
-        return turnNumber;
+    public int GetRoundNumber() {
+        return roundNumber;
     }
 
     public bool IsPlayerTurn() {

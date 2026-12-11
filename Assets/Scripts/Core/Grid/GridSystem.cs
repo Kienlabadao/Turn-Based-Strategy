@@ -33,7 +33,7 @@ public class GridSystem {
             for (int heightIndex = 0; heightIndex < height; heightIndex++) {
                 z = heightIndex - zOffset;
 
-                GridPosition gridPosition = new GridPosition(x, z);
+                GridPosition gridPosition = new(x, z);
 
                 gridObjectArray[widthIndex, heightIndex] =
                     GridObject.CreateGridObject(this, gridPosition, parent);

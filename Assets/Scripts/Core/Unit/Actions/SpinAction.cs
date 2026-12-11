@@ -33,7 +33,7 @@ public class SpinAction : BaseAction {
     }
 
     public override List<GridPosition> GetValidActionGridPositionList() {
-        List<GridPosition> validActionGridPositionList = new List<GridPosition> {
+        List<GridPosition> validActionGridPositionList = new() {
             unit.GetGridPosition()
         };
 

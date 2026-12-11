@@ -74,12 +74,12 @@ public class MoveAction : BaseAction {
     }
 
     public override List<GridPosition> GetValidActionGridPositionList() {
-        List<GridPosition> validActionGridPositionList = new List<GridPosition>();
+        List<GridPosition> validActionGridPositionList = new();
         GridPosition unitGridPosition = unit.GetGridPosition();
 
         for (int x = -maxMoveDistance; x <= maxMoveDistance; x++) {
             for (int z = -maxMoveDistance; z <= maxMoveDistance; z++) {
-                GridPosition offsetGridPosition = new GridPosition(x, z);
+                GridPosition offsetGridPosition = new(x, z);
 
                 GridPosition testGridPosition = unitGridPosition + offsetGridPosition;
 
