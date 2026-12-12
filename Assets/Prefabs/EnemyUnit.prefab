@@ -60,6 +60,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6760743504055198497, guid: 8d1730986e47df84a92b319eb503a25d, type: 3}
+      propertyPath: unitRagdollPrefab
+      value: 
+      objectReference: {fileID: 113585790513700273, guid: f1c8cc32cba51bf41b13a838d3ea9af1, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

@@ -364,4 +364,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GridObjectVisual
   gridObject: {fileID: 446342695390779824}
   textMeshPro: {fileID: 5712174702529595534}
-  highlightTransform: {fileID: 6680316454698357588}
+  highlightMeshRenderer: {fileID: 9176821914197022436}

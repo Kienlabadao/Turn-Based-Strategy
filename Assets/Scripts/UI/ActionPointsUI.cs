@@ -4,9 +4,12 @@ using UnityEngine;
 public class ActionPointsUI : MonoBehaviour {
     [SerializeField] private TextMeshProUGUI actionPointsText;
 
+    private void Awake() {
+        Unit.OnAnyActionPointsChanged += Unit_OnAnyActionPointsChanged;
+    }
+
     private void Start() {
         UnitActionManager.Instance.OnSelectedUnitChanged += UnitActionManager_OnSelectedUnitChanged;
-        Unit.OnAnyActionPointsChanged += Unit_OnAnyActionPointsChanged;
 
         UpdateVisibility();
     }

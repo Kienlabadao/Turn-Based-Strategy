@@ -1,7 +1,13 @@
+using System;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody))]
 public class BulletProjectile : MonoBehaviour {
+    public event EventHandler<OnUnitHitEventArgs> OnUnitHit;
+    public class OnUnitHitEventArgs : EventArgs {
+        public Unit hitUnit;
+    }
+
     [SerializeField] private ParticleSystem bulletHitVfxPrefab;
     [SerializeField] private LayerMask hitLayerMask;
     [SerializeField] private float bulletRadius = .01f;
@@ -12,7 +18,6 @@ public class BulletProjectile : MonoBehaviour {
     [SerializeField] private bool friendlyFire = false;
 
     private Rigidbody rigidbody;
-    private Unit targetUnit = null;
     private Vector3 moveDirection;
     private float despawnTimer;
     private float baseDamage;
@@ -49,18 +54,17 @@ public class BulletProjectile : MonoBehaviour {
             distance,
             hitLayerMask
         )) {
-            Debug.Log($"SphereCast hit: {hit.collider.name}");
-            Debug.Log($"Hit point: {hit.point}");
             if (hit.collider.TryGetComponent(out IDamageable damageable)) {
-                Debug.Log($"damageable");
                 if (damageable is Unit unit) {
-                    Debug.Log(unit.IsEnemy());
-                    Debug.Log(isShooterUnitEnemy);
                     if (unit.IsEnemy() != isShooterUnitEnemy || friendlyFire) {
+                        OnUnitHit?.Invoke(this, new OnUnitHitEventArgs {
+                            hitUnit = unit
+                        });
+
                         isDespawning = true;
                         despawnTimer = hitDespawnTimerMax;
 
-                        unit.Damage(GetDamage());
+                        unit.ReceiveHit(GetDamage(), hit.point, moveDirection);
 
                         Vector3 hitPosition = hit.point + moveDirection * hitPositionOffsetDistance;
                         rigidbody.MovePosition(hitPosition);
@@ -94,27 +98,14 @@ public class BulletProjectile : MonoBehaviour {
         Destroy(gameObject);
     }
 
-    private void SetTarget(Unit targetUnit) {
-        this.targetUnit = targetUnit;
-        Debug.Log($"Target is null: {targetUnit == null}");
-        Debug.Log($"Target reference: {targetUnit}");
-        Debug.Log($"{targetUnit.GetHealthAmount()}");
-        Debug.Log($"C# null: {ReferenceEquals(targetUnit, null)}");
-        Vector3 targetShootPosition = targetUnit.GetWorldPosition();
-        targetShootPosition.y = transform.position.y;
-
-        moveDirection = (targetShootPosition - transform.position).normalized;
-    }
-
     public void Initialize(
-        Unit targetUnit,
+        Vector3 shootPosition,
         float baseDamage,
         bool isShooterUnitEnemy
     ) {
         this.baseDamage = baseDamage;
         this.isShooterUnitEnemy = isShooterUnitEnemy;
-
-        SetTarget(targetUnit);
+        moveDirection = (shootPosition - transform.position).normalized;
 
         isInitialized = true;
     }

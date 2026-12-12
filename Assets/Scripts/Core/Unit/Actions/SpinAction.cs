@@ -27,12 +27,16 @@ public class SpinAction : BaseAction {
     }
 
     public override void TakeAction(GridPosition _, Action onActionComplete) {
-        SetActive(onActionComplete);
-
         totalSpinAmount = 0f;
+
+        SetActive(onActionComplete);
     }
 
     public override List<GridPosition> GetValidActionGridPositionList() {
+        return GetInRangeGridPositionList();
+    }
+
+    public override List<GridPosition> GetInRangeGridPositionList() {
         List<GridPosition> validActionGridPositionList = new() {
             unit.GetGridPosition()
         };

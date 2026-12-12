@@ -32,18 +32,21 @@ public class ShootAction : BaseAction {
     [SerializeField] private int maxShootDistance = 4;
     [SerializeField] private float rotateSpeed = 540f;
     [SerializeField] private int shotAmount = 1;
-    [SerializeField] private TargetDetectionMethod targetDetectionMethod = TargetDetectionMethod.Chebyshev;
-    [SerializeField] private LayerMask unitLayerMask;
     [SerializeField] private float aimingTransitionStateTime = .5f;
     [SerializeField] private float reloadingStateTime = 3f;
     [SerializeField] private float recoilDuration = .3f;
+    [SerializeField] private TargetDetectionMethod targetDetectionMethod = TargetDetectionMethod.Chebyshev;
+    [SerializeField] private LayerMask unitLayerMask;
+    [SerializeField] private bool stopOnAnyUnitDead = false;
 
     private State state = State.None;
     private float stateTimer;
     private float recoilCooldownTimer;
     private Unit targetUnit;
+    private Vector3 shootPosition;
     private Quaternion targetRotation;
     private bool isRotatedToTarget = false;
+    private bool isKilledAnyUnit = false;
     private int remainingShots = 0;
 
     private void Update() {
@@ -96,7 +99,7 @@ public class ShootAction : BaseAction {
         recoilCooldownTimer -= Time.deltaTime;
 
         if (recoilCooldownTimer <= 0f) {
-            if (targetUnit != null && remainingShots > 0) {
+            if (remainingShots > 0 && !(stopOnAnyUnitDead && isKilledAnyUnit)) {
                 recoilCooldownTimer = recoilDuration;
                 remainingShots--;
 
@@ -106,11 +109,25 @@ public class ShootAction : BaseAction {
                     Quaternion.identity
                 );
 
-                bulletProjectile.Initialize(targetUnit, baseDamage, unit.IsEnemy());
+                bulletProjectile.OnUnitHit += BulletProjectile_OnUnitHit;
+
+                bulletProjectile.Initialize(
+                    shootPosition,
+                    baseDamage,
+                    unit.IsEnemy()
+                );
             } else {
                 ChangeState(State.Reloading);
             }
         }
+    }
+
+    private void BulletProjectile_OnUnitHit(object sender, BulletProjectile.OnUnitHitEventArgs e) {
+        e.hitUnit.OnDead += HitUnit_OnDead;
+    }
+
+    private void HitUnit_OnDead(object sender, Unit.OnDeadEventArgs e) {
+        isKilledAnyUnit = true;
     }
 
     private void ChangeState(State state) {
@@ -119,10 +136,6 @@ public class ShootAction : BaseAction {
         switch (state) {
             case State.None:
                 SetInactive();
-
-                break;
-            case State.Aiming:
-                targetUnit.OnDeath += TargetUnit_OnDeath;
 
                 break;
             case State.Shooting:
@@ -145,22 +158,12 @@ public class ShootAction : BaseAction {
         }
     }
 
-    private void TargetUnit_OnDeath(object sender, EventArgs e) {
-        targetUnit.OnDeath -= TargetUnit_OnDeath;
-
-        targetUnit = null;
-    }
-
     private List<GridPosition> GetValidActionGridPositionList(
         List<GridPosition> candidateGridPositionList
     ) {
         List<GridPosition> validActionGridPositionList = new();
 
         foreach (GridPosition testGridPosition in candidateGridPositionList) {
-            if (!GridManager.Instance.IsValidGridPosition(testGridPosition)) {
-                continue;
-            }
-
             if (GridManager.Instance.TryGetUnitAtGridPosition(
                 testGridPosition,
                 out Unit targetUnit
@@ -212,31 +215,43 @@ public class ShootAction : BaseAction {
 
         Vector3 targetUnitDirection = targetUnit.GetWorldPosition() - unit.GetWorldPosition();
         targetRotation = Quaternion.LookRotation(targetUnitDirection);
+        shootPosition = targetUnit.GetShotPositionTransform().position;
 
+        isKilledAnyUnit = false;
         isRotatedToTarget = false;
 
         SetActive(onActionComplete);
         ChangeState(State.Aiming);
     }
 
-    public override List<GridPosition> GetValidActionGridPositionList() {
+    public override List<GridPosition> GetInRangeGridPositionList() {
         GridPosition unitGridPosition = unit.GetGridPosition();
 
-        return targetDetectionMethod switch {
-            TargetDetectionMethod.Manhattan => GetValidActionGridPositionList(
-                GridPosition.GetGridPositionsInManhattanDistance(
-                    unitGridPosition,
-                    maxShootDistance
-            )),
-            TargetDetectionMethod.Chebyshev => GetValidActionGridPositionList(
-                GridPosition.GetGridPositionsInChebyshevDistance(
-                    unitGridPosition,
-                    maxShootDistance
-            )),
-            TargetDetectionMethod.PhysicsOverlap => GetValidActionGridPositionListByPhysicsOverlap(),
+        List<GridPosition> candidateGridPositionList = targetDetectionMethod switch {
+            TargetDetectionMethod.Manhattan => GridPosition.GetGridPositionsInManhattanDistance(
+                unitGridPosition,
+                maxShootDistance
+            ),
+            TargetDetectionMethod.Chebyshev => GridPosition.GetGridPositionsInChebyshevDistance(
+                unitGridPosition,
+                maxShootDistance
+            ),
+            TargetDetectionMethod.PhysicsOverlap => throw new NotImplementedException(
+                $"TargetDetectionMethod {targetDetectionMethod} not implemented!"
+            ),
             _ => throw new NotImplementedException(
                 $"TargetDetectionMethod {targetDetectionMethod} not implemented!"
             ),
         };
+
+        candidateGridPositionList.RemoveAll(
+            gridPosition => !GridManager.Instance.IsValidGridPosition(gridPosition)
+        );
+
+        return candidateGridPositionList;
+    }
+
+    public override List<GridPosition> GetValidActionGridPositionList() {
+        return GetValidActionGridPositionList(GetInRangeGridPositionList());
     }
 }

@@ -1,20 +1,34 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(HealthSystem))]
 public class Unit : MonoBehaviour, IHasHealth, IDamageable, IHealable {
-    [SerializeField] private bool isEnemy = false;
+    [SerializeField] private Transform shotPositionTransform;
+    [SerializeField] private Transform headshotPositionTransform;
+    [SerializeField] private Transform firstPersonShootingCameraViewPositionTransform;
+    [SerializeField] private Transform thirdPersonShootingCameraViewPositionTransform;
     [SerializeField] private int healthMax = 100;
     [SerializeField] private int actionPointsMax = 2;
     [SerializeField] private SortOrder actionSortOrder = SortOrder.Ascending;
+    [SerializeField] private bool isEnemy = false;
 
     public static event EventHandler<OnAnyActionPointsChangedEventArgs> OnAnyActionPointsChanged;
-    public event EventHandler OnDamaged;
-    public event EventHandler OnHealed;
-    public event EventHandler OnDeath;
-
     public class OnAnyActionPointsChangedEventArgs : EventArgs {
         public int actionPoints;
+    }
+    public static event EventHandler OnAnyUnitSpawned;
+    public static event EventHandler OnAnyUnitDead;
+    public event EventHandler<OnActionPointsChangedEventArgs> OnActionPointsChanged;
+    public class OnActionPointsChangedEventArgs : EventArgs {
+        public int actionPoints;
+    }
+    public event EventHandler OnDamaged;
+    public event EventHandler OnHealed;
+    public event EventHandler<OnDeadEventArgs> OnDead;
+    public class OnDeadEventArgs : EventArgs {
+        public Vector3? hitPosition;
+        public Vector3? hitDirection;
     }
 
     private HealthSystem healthSystem;
@@ -22,6 +36,10 @@ public class Unit : MonoBehaviour, IHasHealth, IDamageable, IHealable {
     private BaseAction[] baseActionArray;
     private ActionSO[] actionSOArray;
     private int actionPoints;
+    private Vector3? hitPosition;
+    private Vector3? hitDirection;
+    private readonly Dictionary<ActionSO, List<GridPosition>> inRangeGridPositionListDictionary = new();
+    private readonly Dictionary<ActionSO, List<GridPosition>> validGridPositionListDictionary = new();
 
     private void Awake() {
         healthSystem = GetComponent<HealthSystem>();
@@ -37,6 +55,8 @@ public class Unit : MonoBehaviour, IHasHealth, IDamageable, IHealable {
 
     private void Start() {
         TurnManager.Instance.OnTurnEnded += TurnManager_OnTurnEnded;
+
+        OnAnyUnitSpawned?.Invoke(this, EventArgs.Empty);
     }
 
     private void OnDestroy() {
@@ -49,7 +69,11 @@ public class Unit : MonoBehaviour, IHasHealth, IDamageable, IHealable {
     protected virtual void HealthSystem_OnDied(object sender, EventArgs e) {
         GridManager.Instance.ClearUnitAtGridPosition(gridPosition);
 
-        OnDeath?.Invoke(this, EventArgs.Empty);
+        OnAnyUnitDead?.Invoke(this, EventArgs.Empty);
+        OnDead?.Invoke(this, new OnDeadEventArgs {
+            hitPosition = hitPosition,
+            hitDirection = hitDirection
+        });
 
         Destroy(gameObject);
     }
@@ -69,6 +93,9 @@ public class Unit : MonoBehaviour, IHasHealth, IDamageable, IHealable {
             actionPoints = actionPointsMax;
 
             OnAnyActionPointsChanged?.Invoke(this, new OnAnyActionPointsChangedEventArgs {
+                actionPoints = actionPoints
+            });
+            OnActionPointsChanged?.Invoke(this, new OnActionPointsChangedEventArgs {
                 actionPoints = actionPoints
             });
         }
@@ -99,6 +126,11 @@ public class Unit : MonoBehaviour, IHasHealth, IDamageable, IHealable {
         );
     }
 
+    private void ResetDictionaries() {
+        inRangeGridPositionListDictionary.Clear();
+        validGridPositionListDictionary.Clear();
+    }
+
     private BaseAction GetAction(ActionSO actionSO) {
         foreach (BaseAction baseAction in baseActionArray) {
             if (baseAction.GetActionSO() == actionSO) {
@@ -117,6 +149,9 @@ public class Unit : MonoBehaviour, IHasHealth, IDamageable, IHealable {
         OnAnyActionPointsChanged?.Invoke(this, new OnAnyActionPointsChangedEventArgs {
             actionPoints = actionPoints
         });
+        OnActionPointsChanged?.Invoke(this, new OnActionPointsChangedEventArgs {
+            actionPoints = actionPoints
+        });
     }
 
     public bool HasEnoughActionPoints(ActionSO actionSO) {
@@ -124,6 +159,8 @@ public class Unit : MonoBehaviour, IHasHealth, IDamageable, IHealable {
     }
 
     public void TakeAction(ActionSO actionSO, GridPosition gridPosition, Action onActionComplete) {
+        ResetDictionaries();
+
         GetAction(actionSO).TakeAction(gridPosition, onActionComplete);
     }
 
@@ -145,6 +182,32 @@ public class Unit : MonoBehaviour, IHasHealth, IDamageable, IHealable {
 
     public bool IsValidActionGridPosition(ActionSO actionSO, GridPosition gridPosition) {
         return GetAction(actionSO).IsValidActionGridPosition(gridPosition);
+    }
+
+    public List<GridPosition> GetValidActionGridPositionList(ActionSO actionSO) {
+        if (!validGridPositionListDictionary.TryGetValue(
+            actionSO,
+            out List<GridPosition> validGridPositionList
+        )) {
+            validGridPositionList = GetAction(actionSO).GetValidActionGridPositionList();
+
+            validGridPositionListDictionary[actionSO] = validGridPositionList;
+        }
+
+        return validGridPositionList;
+    }
+
+    public List<GridPosition> GetInRangeGridPositionList(ActionSO actionSO) {
+        if (!inRangeGridPositionListDictionary.TryGetValue(
+            actionSO,
+            out List<GridPosition> inRangeGridPositionList
+        )) {
+            inRangeGridPositionList = GetAction(actionSO).GetInRangeGridPositionList();
+
+            inRangeGridPositionListDictionary[actionSO] = inRangeGridPositionList;
+        }
+
+        return inRangeGridPositionList;
     }
 
     public ActionSO[] GetActionSOArray() {
@@ -191,11 +254,34 @@ public class Unit : MonoBehaviour, IHasHealth, IDamageable, IHealable {
         healthSystem.Damage(damageAmount);
     }
 
+    public void ReceiveHit(float damageAmount, Vector3 hitPosition, Vector3 hitDirection) {
+        this.hitPosition = hitPosition;
+        this.hitDirection = hitDirection;
+
+        healthSystem.Damage(damageAmount);
+    }
+
     public void Heal(float healAmount) {
         healthSystem.Heal(healAmount);
     }
 
     public void HealFull() {
         healthSystem.HealFull();
+    }
+
+    public Transform GetShotPositionTransform() {
+        return shotPositionTransform;
+    }
+
+    public Transform GetHeadshotPositionTransform() {
+        return headshotPositionTransform;
+    }
+
+    public Transform GetFirstPersonShootingCameraViewPositionTransform() {
+        return firstPersonShootingCameraViewPositionTransform;
+    }
+
+    public Transform GetThirdPersonShootingCameraViewPositionTransform() {
+        return thirdPersonShootingCameraViewPositionTransform;
     }
 }

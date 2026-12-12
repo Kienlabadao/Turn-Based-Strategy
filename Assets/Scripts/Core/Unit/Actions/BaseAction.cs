@@ -4,6 +4,15 @@ using UnityEngine;
 
 [RequireComponent(typeof(Unit))]
 public abstract class BaseAction : MonoBehaviour {
+    public static event EventHandler<OnAnyActionStartedEventArgs> OnAnyActionStarted;
+    public class OnAnyActionStartedEventArgs : EventArgs {
+        public Unit unit;
+    }
+    public static event EventHandler<OnAnyActionCompletedEventArgs> OnAnyActionCompleted;
+    public class OnAnyActionCompletedEventArgs : EventArgs {
+        public Unit unit;
+    }
+
     protected Unit unit;
     protected bool isActive = false;
     protected Action onActionComplete;
@@ -18,6 +27,8 @@ public abstract class BaseAction : MonoBehaviour {
 
     public abstract void TakeAction(GridPosition gridPosition, Action onActionComplete);
 
+    public abstract List<GridPosition> GetInRangeGridPositionList();
+
     public abstract List<GridPosition> GetValidActionGridPositionList();
 
     public virtual bool IsValidActionGridPosition(GridPosition gridPosition) {
@@ -27,11 +38,19 @@ public abstract class BaseAction : MonoBehaviour {
     protected void SetActive(Action onActionComplete) {
         isActive = true;
         this.onActionComplete = onActionComplete;
+
+        OnAnyActionStarted?.Invoke(this, new OnAnyActionStartedEventArgs {
+            unit = unit
+        });
     }
 
     protected void SetInactive() {
         isActive = false;
         onActionComplete?.Invoke();
+
+        OnAnyActionCompleted?.Invoke(this, new OnAnyActionCompletedEventArgs {
+            unit = unit
+        });
     }
 
     public bool IsActive() {

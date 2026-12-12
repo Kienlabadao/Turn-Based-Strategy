@@ -1,13 +1,18 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
 public class GridObjectVisual : MonoBehaviour {
     [SerializeField] private GridObject gridObject;
     [SerializeField] private TextMeshPro textMeshPro;
-    [SerializeField] private Transform highlightTransform;
+    [SerializeField] private MeshRenderer highlightMeshRenderer;
+
+    private Material highlightMeshRendererMaterial;
 
     private void Awake() {
         gridObject.OnUnitChanged += GridObject_OnUnitChanged;
+
+        highlightMeshRendererMaterial = highlightMeshRenderer.material;
     }
 
     private void Start() {
@@ -19,7 +24,7 @@ public class GridObjectVisual : MonoBehaviour {
         float textTransformSize = cellSize - ((cellSize / 10f) * 2f);
 
         textMeshPro.rectTransform.sizeDelta = new Vector2(textTransformSize, textTransformSize);
-        highlightTransform.localScale = new Vector3(cellSize, cellSize, cellSize);
+        highlightMeshRenderer.transform.localScale = new Vector3(cellSize, cellSize, cellSize);
 
         UpdateText();
         UpdateHighlightVisual(
@@ -71,21 +76,38 @@ public class GridObjectVisual : MonoBehaviour {
         textMeshPro.text = gridObject.ToString();
     }
 
-    private void UpdateHighlightVisual(Unit selectedUnit, ActionSO selectedActionSO) {
-        if (selectedUnit != null && selectedUnit.IsValidActionGridPosition(
-            selectedActionSO, gridObject.GetGridPosition()
-        )) {
-            ShowHighlightVisual();
+    private void UpdateHighlightVisual(
+        Unit selectedUnit,
+        ActionSO selectedActionSO
+    ) {
+        if (selectedUnit != null) {
+            GridPosition gridPosition = gridObject.GetGridPosition();
+            List<GridPosition> inRangeGridPositionList = selectedUnit.GetInRangeGridPositionList(selectedActionSO);
+            List<GridPosition> validGridPositionList = selectedUnit.GetValidActionGridPositionList(selectedActionSO);
+
+            if (inRangeGridPositionList.Contains(gridPosition)) {
+                if (validGridPositionList.Contains(gridPosition)) {
+                    ShowHighlightVisual(selectedActionSO.gridColor);
+                } else if (selectedActionSO.highlightInvalidInRangeGrid) {
+                    ShowHighlightVisual(selectedActionSO.invalidInRangeGridColor);
+                } else {
+                    HideHighlightVisual();
+                }
+            } else {
+                HideHighlightVisual();
+            }
         } else {
             HideHighlightVisual();
         }
     }
 
-    private void ShowHighlightVisual() {
-        highlightTransform.gameObject.SetActive(true);
+    private void ShowHighlightVisual(Color gridColor) {
+        highlightMeshRenderer.gameObject.SetActive(true);
+
+        highlightMeshRendererMaterial.color = gridColor;
     }
 
     private void HideHighlightVisual() {
-        highlightTransform.gameObject.SetActive(false);
+        highlightMeshRenderer.gameObject.SetActive(false);
     }
 }

@@ -64,7 +64,10 @@ public struct GridPosition : IEquatable<GridPosition> {
                 GridPosition offsetGridPosition = new(x, z);
                 GridPosition gridPosition = centerGridPosition + offsetGridPosition;
 
-                gridPositionList.Add(gridPosition);
+                int manhattanDistance = Mathf.Abs(x) + Mathf.Abs(z);
+                if (manhattanDistance <= maxDistance) {
+                    gridPositionList.Add(gridPosition);
+                }
             }
         }
 
@@ -82,10 +85,7 @@ public struct GridPosition : IEquatable<GridPosition> {
                 GridPosition offsetGridPosition = new(x, z);
                 GridPosition gridPosition = centerGridPosition + offsetGridPosition;
 
-                int manhattanDistance = Mathf.Abs(x) + Mathf.Abs(z);
-                if (manhattanDistance <= maxDistance) {
-                    gridPositionList.Add(gridPosition);
-                }
+                gridPositionList.Add(gridPosition);
             }
         }
 

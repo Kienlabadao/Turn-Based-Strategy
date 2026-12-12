@@ -5,12 +5,18 @@ using UnityEngine;
 public class MoveAction : BaseAction {
     private const float STOPPING_DISTANCE = .1f;
 
+    private enum TargetDetectionMethod {
+        Chebyshev,
+        Manhattan
+    }
+
     public event EventHandler OnStartedMoving;
     public event EventHandler OnStoppedMoving;
 
     [SerializeField] private float moveSpeed = 4f;
     [SerializeField] private float rotateSpeed = 360f;
-    [SerializeField] private int maxMoveDistance = 4;
+    [SerializeField] private int maxMoveDistance = 6;
+    [SerializeField] private TargetDetectionMethod targetDetectionMethod = TargetDetectionMethod.Chebyshev;
 
     private Vector3 targetPosition;
 
@@ -55,6 +61,22 @@ public class MoveAction : BaseAction {
         }
     }
 
+    private List<GridPosition> GetValidActionGridPositionList(
+        List<GridPosition> candidateGridPositionList
+    ) {
+        List<GridPosition> validActionGridPositionList = new();
+
+        foreach (GridPosition testGridPosition in candidateGridPositionList) {
+            if (GridManager.Instance.HasAnyUnitOnGridPosition(testGridPosition)) {
+                continue;
+            }
+
+            validActionGridPositionList.Add(testGridPosition);
+        }
+
+        return validActionGridPositionList;
+    }
+
     protected override ActionSO GetActionSORef() {
         return GameReferences.GetGameReferencesSO().actionReferencesSO.moveActionSO;
     }
@@ -73,32 +95,31 @@ public class MoveAction : BaseAction {
         return GetValidActionGridPositionList().Contains(gridPosition);
     }
 
-    public override List<GridPosition> GetValidActionGridPositionList() {
-        List<GridPosition> validActionGridPositionList = new();
+    public override List<GridPosition> GetInRangeGridPositionList() {
         GridPosition unitGridPosition = unit.GetGridPosition();
 
-        for (int x = -maxMoveDistance; x <= maxMoveDistance; x++) {
-            for (int z = -maxMoveDistance; z <= maxMoveDistance; z++) {
-                GridPosition offsetGridPosition = new(x, z);
+        List<GridPosition> candidateGridPositionList = targetDetectionMethod switch {
+            TargetDetectionMethod.Manhattan => GridPosition.GetGridPositionsInManhattanDistance(
+                unitGridPosition,
+                maxMoveDistance
+            ),
+            TargetDetectionMethod.Chebyshev => GridPosition.GetGridPositionsInChebyshevDistance(
+                unitGridPosition,
+                maxMoveDistance
+            ),
+            _ => throw new NotImplementedException(
+                $"TargetDetectionMethod {targetDetectionMethod} not implemented!"
+            ),
+        };
 
-                GridPosition testGridPosition = unitGridPosition + offsetGridPosition;
+        candidateGridPositionList.RemoveAll(
+            gridPosition => !GridManager.Instance.IsValidGridPosition(gridPosition)
+        );
 
-                if (testGridPosition == unitGridPosition) {
-                    continue;
-                }
+        return candidateGridPositionList;
+    }
 
-                if (!GridManager.Instance.IsValidGridPosition(testGridPosition)) {
-                    continue;
-                }
-
-                if (GridManager.Instance.HasAnyUnitOnGridPosition(testGridPosition)) {
-                    continue;
-                }
-
-                validActionGridPositionList.Add(testGridPosition);
-            }
-        }
-
-        return validActionGridPositionList;
+    public override List<GridPosition> GetValidActionGridPositionList() {
+        return GetValidActionGridPositionList(GetInRangeGridPositionList());
     }
 }

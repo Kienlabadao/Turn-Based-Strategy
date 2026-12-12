@@ -14,3 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ActionSO
   actionName: Move
   sprite: {fileID: 0}
+  gridColor: {r: 1, g: 1, b: 1, a: 1}
+  invalidInRangeGridColor: {r: 1, g: 1, b: 1, a: 0.29411766}
+  highlightInvalidInRangeGrid: 1
+  baseActionPointsCost: 1
+  sortOrder: 1
