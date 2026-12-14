@@ -32,8 +32,30 @@ public class SpinAction : BaseAction {
         SetActive(onActionComplete);
     }
 
+    public override bool IsValidActionGridPosition(GridPosition testGridPosition) {
+        if (!base.IsValidActionGridPosition(testGridPosition)) {
+            return false;
+        }
+
+        return unit.GetGridPosition() == testGridPosition;
+    }
+
+    private List<GridPosition> GetValidActionGridPositionList(
+        List<GridPosition> candidateGridPositionList
+    ) {
+        List<GridPosition> validActionGridPositionList = new();
+
+        foreach (GridPosition testGridPosition in candidateGridPositionList) {
+            if (IsValidActionGridPosition(testGridPosition)) {
+                validActionGridPositionList.Add(testGridPosition);
+            }
+        }
+
+        return validActionGridPositionList;
+    }
+
     public override List<GridPosition> GetValidActionGridPositionList() {
-        return GetInRangeGridPositionList();
+        return GetValidActionGridPositionList(GetInRangeGridPositionList());
     }
 
     public override List<GridPosition> GetInRangeGridPositionList() {

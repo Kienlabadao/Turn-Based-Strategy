@@ -5,7 +5,7 @@ using UnityEngine;
 public class MoveAction : BaseAction {
     private const float STOPPING_DISTANCE = .1f;
 
-    private enum TargetDetectionMethod {
+    private enum MoveMethod {
         Chebyshev,
         Manhattan
     }
@@ -16,9 +16,10 @@ public class MoveAction : BaseAction {
     [SerializeField] private float moveSpeed = 4f;
     [SerializeField] private float rotateSpeed = 360f;
     [SerializeField] private int maxMoveDistance = 6;
-    [SerializeField] private TargetDetectionMethod targetDetectionMethod = TargetDetectionMethod.Chebyshev;
+    [SerializeField] private DistanceMetric distanceMetric = DistanceMetric.Chebyshev;
 
-    private Vector3 targetPosition;
+    private List<Vector3> pathfindingNodeList;
+    private int currentPositionIndex;
 
     private void Update() {
         HandleMovement();
@@ -30,6 +31,7 @@ public class MoveAction : BaseAction {
         }
 
         GridPosition unitGridPosition = unit.GetGridPosition();
+        Vector3 targetPosition = pathfindingNodeList[currentPositionIndex];
         Vector3 moveDirection = (targetPosition - transform.position).normalized;
 
         // Handle movement
@@ -51,13 +53,17 @@ public class MoveAction : BaseAction {
 
         // Checking if movement finished
         if (Vector3.Distance(targetPosition, transform.position) <= STOPPING_DISTANCE) {
-            transform.position = targetPosition;
+            currentPositionIndex++;
 
-            GridManager.Instance.SetUnitAtGridPosition(newGridPosition, unit);
+            if (currentPositionIndex >= pathfindingNodeList.Count) {
+                transform.position = targetPosition;
 
-            SetInactive();
+                GridManager.Instance.SetUnitAtGridPosition(newGridPosition, unit);
 
-            OnStoppedMoving?.Invoke(this, EventArgs.Empty);
+                SetInactive();
+
+                OnStoppedMoving?.Invoke(this, EventArgs.Empty);
+            }
         }
     }
 
@@ -66,12 +72,11 @@ public class MoveAction : BaseAction {
     ) {
         List<GridPosition> validActionGridPositionList = new();
 
-        foreach (GridPosition testGridPosition in candidateGridPositionList) {
-            if (GridManager.Instance.HasAnyUnitOnGridPosition(testGridPosition)) {
-                continue;
-            }
 
-            validActionGridPositionList.Add(testGridPosition);
+        foreach (GridPosition testGridPosition in candidateGridPositionList) {
+            if (IsValidActionGridPosition(testGridPosition)) {
+                validActionGridPositionList.Add(testGridPosition);
+            }
         }
 
         return validActionGridPositionList;
@@ -82,7 +87,25 @@ public class MoveAction : BaseAction {
     }
 
     public override void TakeAction(GridPosition gridPosition, Action onActionComplete) {
-        targetPosition = GridManager.Instance.GetWorldPosition(gridPosition);
+        if (!PathfindingManager.Instance.TryGetCachedPathData(
+            gridPosition,
+            out List<GridPosition> pathGridPositionList,
+            out int _
+        )) {
+            pathGridPositionList = PathfindingManager.Instance.FindPath(
+                unit.GetGridPosition(),
+                gridPosition,
+                distanceMetric,
+                out int _
+            );
+        }
+
+        currentPositionIndex = 0;
+        pathfindingNodeList = new();
+
+        foreach (GridPosition pathGridPosition in pathGridPositionList) {
+            pathfindingNodeList.Add(GridManager.Instance.GetWorldPosition(pathGridPosition));
+        }
 
         GridManager.Instance.ClearUnitAtGridPosition(unit.GetGridPosition());
 
@@ -91,24 +114,69 @@ public class MoveAction : BaseAction {
         OnStartedMoving?.Invoke(this, EventArgs.Empty);
     }
 
-    public override bool IsValidActionGridPosition(GridPosition gridPosition) {
-        return GetValidActionGridPositionList().Contains(gridPosition);
+    public override bool IsValidActionGridPosition(GridPosition testGridPosition) {
+        if (!base.IsValidActionGridPosition(testGridPosition)) {
+            return false;
+        }
+
+        if (!PathfindingManager.Instance.IsGridPositionWalkable(testGridPosition)) {
+            return false;
+        }
+
+        if (GridManager.Instance.HasAnyUnitOnGridPosition(testGridPosition)) {
+            return false;
+        }
+
+        GridPosition unitGridPosition = unit.GetGridPosition();
+
+        if (!PathfindingManager.Instance.TryGetCachedPathData(
+            testGridPosition,
+            out List<GridPosition> _,
+            out int pathLength
+        )) {
+            if (!PathfindingManager.Instance.HasPath(
+                unitGridPosition,
+                testGridPosition,
+                distanceMetric,
+                out pathLength
+            )) {
+                return false;
+            }
+        }
+
+        int maxMoveCost = distanceMetric switch {
+            DistanceMetric.Manhattan => maxMoveDistance * PathfindingManager.MOVE_STRAIGHT_COST,
+            DistanceMetric.Chebyshev => PathfindingManager.Instance.CalculateDistance(
+                unitGridPosition,
+                testGridPosition,
+                distanceMetric
+            ),
+            _ => throw new NotImplementedException(
+                $"DistanceMetric {distanceMetric} not implemented!"
+            ),
+        };
+
+        if (pathLength > maxMoveCost) {
+            return false;
+        }
+
+        return true;
     }
 
     public override List<GridPosition> GetInRangeGridPositionList() {
         GridPosition unitGridPosition = unit.GetGridPosition();
 
-        List<GridPosition> candidateGridPositionList = targetDetectionMethod switch {
-            TargetDetectionMethod.Manhattan => GridPosition.GetGridPositionsInManhattanDistance(
+        List<GridPosition> candidateGridPositionList = distanceMetric switch {
+            DistanceMetric.Manhattan => GridPosition.GetGridPositionsInManhattanDistance(
                 unitGridPosition,
                 maxMoveDistance
             ),
-            TargetDetectionMethod.Chebyshev => GridPosition.GetGridPositionsInChebyshevDistance(
+            DistanceMetric.Chebyshev => GridPosition.GetGridPositionsInChebyshevDistance(
                 unitGridPosition,
                 maxMoveDistance
             ),
             _ => throw new NotImplementedException(
-                $"TargetDetectionMethod {targetDetectionMethod} not implemented!"
+                $"TargetDetectionMethod {distanceMetric} not implemented!"
             ),
         };
 

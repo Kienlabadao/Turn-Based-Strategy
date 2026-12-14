@@ -3,13 +3,13 @@ using UnityEngine;
 public class GridManager : MonoBehaviour {
     public static GridManager Instance { get; private set; }
 
+    [SerializeField] private GameGridObject gameGridObjectPrefab;
     [SerializeField] private int width = 10;
     [SerializeField] private int height = 10;
     [SerializeField] private int cellSize = 2;
     [SerializeField] private bool centerAtOrigin = false;
-    [SerializeField] private GridObjectVisual gridDebugObject;
 
-    private GridSystem gridSystem;
+    private GridSystem<GameGridCell> gameGridSystem;
 
     private void Awake() {
         if (Instance != null && Instance != this) {
@@ -19,19 +19,32 @@ public class GridManager : MonoBehaviour {
         }
         Instance = this;
 
-        gridSystem = new GridSystem(width, height, cellSize, centerAtOrigin, transform);
+        gameGridSystem = new GridSystem<GameGridCell>(
+            width,
+            height,
+            cellSize,
+            (gridPosition, cellSize)
+            => new GameGridCell(gridPosition, cellSize),
+            centerAtOrigin
+        );
+
+        gameGridSystem.CreateGridObjects(gameGridObjectPrefab, transform);
+    }
+
+    private void Start() {
+        PathfindingManager.Instance.Initialize(width, height, cellSize, centerAtOrigin);
     }
 
     public GridPosition GetGridPosition(Vector3 worldPosition) {
-        return gridSystem.GetGridPosition(worldPosition);
+        return gameGridSystem.GetGridPosition(worldPosition);
     }
 
     public void SetUnitAtGridPosition(GridPosition gridPosition, Unit unit) {
-        gridSystem.GetGridObject(gridPosition).SetUnit(unit);
+        gameGridSystem.GetGridCell(gridPosition).SetUnit(unit);
     }
 
     public Unit GetUnitAtGridPosition(GridPosition gridPosition) {
-        return gridSystem.GetGridObject(gridPosition).GetUnit();
+        return gameGridSystem.GetGridCell(gridPosition).GetUnit();
     }
 
     public bool TryGetUnitAtGridPosition(GridPosition gridPosition, out Unit unit) {
@@ -41,19 +54,19 @@ public class GridManager : MonoBehaviour {
     }
 
     public void ClearUnitAtGridPosition(GridPosition gridPosition) {
-        gridSystem.GetGridObject(gridPosition).ClearUnit();
+        gameGridSystem.GetGridCell(gridPosition).ClearUnit();
     }
 
     public Vector3 GetWorldPosition(GridPosition gridPosition) {
-        return gridSystem.GetWorldPosition(gridPosition);
+        return gameGridSystem.GetWorldPosition(gridPosition);
     }
 
     public bool IsValidGridPosition(GridPosition gridPosition) {
-        return gridSystem.IsValidGridPosition(gridPosition);
+        return gameGridSystem.IsValidGridPosition(gridPosition);
     }
 
     public bool HasAnyUnitOnGridPosition(GridPosition gridPosition) {
-        return gridSystem.GetGridObject(gridPosition).HasUnit();
+        return gameGridSystem.GetGridCell(gridPosition).HasUnit();
     }
 
     public void MoveUnitGridPosition(

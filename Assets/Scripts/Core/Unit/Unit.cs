@@ -45,6 +45,7 @@ public class Unit : MonoBehaviour, IHasHealth, IDamageable, IHealable {
         healthSystem = GetComponent<HealthSystem>();
         baseActionArray = GetComponents<BaseAction>();
 
+        BaseAction.OnAnyActionStarted += BaseAction_OnAnyActionStarted;
         healthSystem.OnDied += HealthSystem_OnDied;
         healthSystem.OnHealed += HealthSystem_OnHealed;
         healthSystem.OnDamaged += HealthSystem_OnDamaged;
@@ -61,9 +62,14 @@ public class Unit : MonoBehaviour, IHasHealth, IDamageable, IHealable {
 
     private void OnDestroy() {
         TurnManager.Instance.OnTurnEnded -= TurnManager_OnTurnEnded;
+        BaseAction.OnAnyActionStarted -= BaseAction_OnAnyActionStarted;
         healthSystem.OnDied -= HealthSystem_OnDied;
         healthSystem.OnHealed -= HealthSystem_OnHealed;
         healthSystem.OnDamaged -= HealthSystem_OnDamaged;
+    }
+
+    private void BaseAction_OnAnyActionStarted(object sender, BaseAction.OnAnyActionStartedEventArgs e) {
+        ResetGridPositionDictionaries();
     }
 
     protected virtual void HealthSystem_OnDied(object sender, EventArgs e) {
@@ -126,7 +132,7 @@ public class Unit : MonoBehaviour, IHasHealth, IDamageable, IHealable {
         );
     }
 
-    private void ResetDictionaries() {
+    private void ResetGridPositionDictionaries() {
         inRangeGridPositionListDictionary.Clear();
         validGridPositionListDictionary.Clear();
     }
@@ -159,8 +165,6 @@ public class Unit : MonoBehaviour, IHasHealth, IDamageable, IHealable {
     }
 
     public void TakeAction(ActionSO actionSO, GridPosition gridPosition, Action onActionComplete) {
-        ResetDictionaries();
-
         GetAction(actionSO).TakeAction(gridPosition, onActionComplete);
     }
 

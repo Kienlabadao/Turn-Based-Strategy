@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 3078408260182207230}
   - component: {fileID: 5712174702529595534}
   m_Layer: 0
-  m_Name: Text (TMP)
+  m_Name: MainText
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30,7 +30,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 6110312470434565750}
+  m_Father: {fileID: 4277733130480098253}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -207,12 +207,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6895260340387468285}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
+  m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0.03, z: 0}
   m_LocalScale: {x: 2, y: 2, z: 2}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 6110312470434565750}
+  m_Father: {fileID: 4277733130480098253}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
 --- !u!33 &3243632273586270648
 MeshFilter:
@@ -280,9 +280,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4277733130480098253}
-  - component: {fileID: 446342695390779824}
+  - component: {fileID: 6152458276877521212}
   m_Layer: 0
-  m_Name: GridObject
+  m_Name: GameGridObject
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -301,10 +301,11 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 6110312470434565750}
+  - {fileID: 5630792865175016381}
+  - {fileID: 6680316454698357588}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &446342695390779824
+--- !u!114 &6152458276877521212
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -313,55 +314,8 @@ MonoBehaviour:
   m_GameObject: {fileID: 7931793923318918775}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 767e38db4f9dbca4dae733e8b5a85c86, type: 3}
+  m_Script: {fileID: 11500000, guid: 3190b441cf1deb74ab980f2984a8e0bc, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GridObject
---- !u!1 &8392112406593617923
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 6110312470434565750}
-  - component: {fileID: 6650068938953704939}
-  m_Layer: 0
-  m_Name: GridObjectVisual
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &6110312470434565750
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8392112406593617923}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 5630792865175016381}
-  - {fileID: 6680316454698357588}
-  m_Father: {fileID: 4277733130480098253}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &6650068938953704939
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8392112406593617923}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 78aa5ba285813254aba2788e3ad9902d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GridObjectVisual
-  gridObject: {fileID: 446342695390779824}
-  textMeshPro: {fileID: 5712174702529595534}
+  m_EditorClassIdentifier: Assembly-CSharp::GameGridObject
+  mainText: {fileID: 5712174702529595534}
   highlightMeshRenderer: {fileID: 9176821914197022436}

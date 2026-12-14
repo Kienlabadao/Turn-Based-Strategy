@@ -200,7 +200,7 @@ MonoBehaviour:
   bulletHitVfxPrefab: {fileID: 2271741472298144689, guid: 1969d4dfbb054344e94bf0eac3d224e3, type: 3}
   hitLayerMask:
     serializedVersion: 2
-    m_Bits: 128
+    m_Bits: 384
   bulletRadius: 0.01
   moveSpeed: 60
   hitPositionOffsetDistance: 0.2

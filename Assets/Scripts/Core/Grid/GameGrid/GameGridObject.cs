@@ -1,17 +1,12 @@
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 
-public class GridObjectVisual : MonoBehaviour {
-    [SerializeField] private GridObject gridObject;
-    [SerializeField] private TextMeshPro textMeshPro;
+public class GameGridObject : GridObject<GameGridCell> {
     [SerializeField] private MeshRenderer highlightMeshRenderer;
 
     private Material highlightMeshRendererMaterial;
 
     private void Awake() {
-        gridObject.OnUnitChanged += GridObject_OnUnitChanged;
-
         highlightMeshRendererMaterial = highlightMeshRenderer.material;
     }
 
@@ -20,21 +15,17 @@ public class GridObjectVisual : MonoBehaviour {
         UnitActionManager.Instance.OnSelectedActionChanged += UnitActionManager_OnSelectedActionChanged;
         UnitActionManager.Instance.OnBusyChanged += UnitActionManager_OnBusyChanged;
 
-        int cellSize = gridObject.GetCellSize();
-        float textTransformSize = cellSize - ((cellSize / 10f) * 2f);
-
-        textMeshPro.rectTransform.sizeDelta = new Vector2(textTransformSize, textTransformSize);
-        highlightMeshRenderer.transform.localScale = new Vector3(cellSize, cellSize, cellSize);
-
-        UpdateText();
         UpdateHighlightVisual(
             UnitActionManager.Instance.GetSelectedUnit(),
             UnitActionManager.Instance.GetSelectedActionSO()
         );
+
+        mainText.gameObject.SetActive(false);
     }
 
-    private void OnDestroy() {
-        gridObject.OnUnitChanged -= GridObject_OnUnitChanged;
+    protected override void OnDestroy() {
+        base.OnDestroy();
+
         UnitActionManager.Instance.OnSelectedUnitChanged -= UnitActionManager_OnSelectedUnitChanged;
         UnitActionManager.Instance.OnSelectedActionChanged -= UnitActionManager_OnSelectedActionChanged;
         UnitActionManager.Instance.OnBusyChanged -= UnitActionManager_OnBusyChanged;
@@ -68,20 +59,12 @@ public class GridObjectVisual : MonoBehaviour {
         }
     }
 
-    private void GridObject_OnUnitChanged(object sender, GridObject.OnUnitChangedEventArgs e) {
-        UpdateText();
-    }
-
-    private void UpdateText() {
-        textMeshPro.text = gridObject.ToString();
-    }
-
     private void UpdateHighlightVisual(
         Unit selectedUnit,
         ActionSO selectedActionSO
     ) {
         if (selectedUnit != null) {
-            GridPosition gridPosition = gridObject.GetGridPosition();
+            GridPosition gridPosition = gridCell.GetGridPosition();
             List<GridPosition> inRangeGridPositionList = selectedUnit.GetInRangeGridPositionList(selectedActionSO);
             List<GridPosition> validGridPositionList = selectedUnit.GetValidActionGridPositionList(selectedActionSO);
 
@@ -109,5 +92,12 @@ public class GridObjectVisual : MonoBehaviour {
 
     private void HideHighlightVisual() {
         highlightMeshRenderer.gameObject.SetActive(false);
+    }
+
+    public override void Initialize(GameGridCell gameGridCell) {
+        base.Initialize(gameGridCell);
+
+        int cellSize = gameGridCell.GetCellSize();
+        highlightMeshRenderer.transform.localScale = new Vector3(cellSize, cellSize, cellSize);
     }
 }

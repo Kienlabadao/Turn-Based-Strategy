@@ -298,7 +298,7 @@ MonoBehaviour:
   moveSpeed: 4
   rotateSpeed: 360
   maxMoveDistance: 4
-  targetDetectionMethod: 0
+  distanceMetric: 1
 --- !u!114 &6667056901765649086
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -324,6 +324,9 @@ MonoBehaviour:
   unitLayerMask:
     serializedVersion: 2
     m_Bits: 128
+  obstaclesLayerMask:
+    serializedVersion: 2
+    m_Bits: 256
   stopOnAnyUnitDead: 0
 --- !u!114 &4384773794413586415
 MonoBehaviour:

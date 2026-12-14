@@ -61,25 +61,33 @@ public class BulletProjectile : MonoBehaviour {
                             hitUnit = unit
                         });
 
-                        isDespawning = true;
-                        despawnTimer = hitDespawnTimerMax;
-
                         unit.ReceiveHit(GetDamage(), hit.point, moveDirection);
 
-                        Vector3 hitPosition = hit.point + moveDirection * hitPositionOffsetDistance;
-                        rigidbody.MovePosition(hitPosition);
-
-                        Instantiate(bulletHitVfxPrefab, hitPosition, Quaternion.identity);
+                        StartDespawning(hit);
 
                         return;
                     }
                 } else {
                     damageable.Damage(GetDamage());
+
+                    StartDespawning(hit);
                 }
+            } else {
+                StartDespawning(hit);
             }
         }
 
         rigidbody.MovePosition(rigidbody.position + moveDirection * distance);
+    }
+
+    private void StartDespawning(RaycastHit hit) {
+        isDespawning = true;
+        despawnTimer = hitDespawnTimerMax;
+
+        Vector3 hitPosition = hit.point + moveDirection * hitPositionOffsetDistance;
+        rigidbody.MovePosition(hitPosition);
+
+        Instantiate(bulletHitVfxPrefab, hitPosition, Quaternion.identity);
     }
 
     private void HandleDespawn() {

@@ -15,7 +15,7 @@ MonoBehaviour:
   actionName: Move
   sprite: {fileID: 0}
   gridColor: {r: 1, g: 1, b: 1, a: 1}
-  invalidInRangeGridColor: {r: 1, g: 1, b: 1, a: 0.29411766}
+  invalidInRangeGridColor: {r: 0.54901963, g: 0, b: 0, a: 0.5882353}
   highlightInvalidInRangeGrid: 1
   baseActionPointsCost: 1
   sortOrder: 1

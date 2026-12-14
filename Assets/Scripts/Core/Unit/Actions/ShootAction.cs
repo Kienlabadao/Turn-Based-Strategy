@@ -28,6 +28,8 @@ public class ShootAction : BaseAction {
 
     [SerializeField] private BulletProjectile bulletProjectilePrefab;
     [SerializeField] private Transform shootPointTransform;
+    [SerializeField] private LayerMask unitLayerMask;
+    [SerializeField] private LayerMask obstaclesLayerMask;
     [SerializeField] private int baseDamage = 40;
     [SerializeField] private int maxShootDistance = 4;
     [SerializeField] private float rotateSpeed = 540f;
@@ -36,9 +38,8 @@ public class ShootAction : BaseAction {
     [SerializeField] private float reloadingStateTime = 3f;
     [SerializeField] private float recoilDuration = .3f;
     [SerializeField] private TargetDetectionMethod targetDetectionMethod = TargetDetectionMethod.Chebyshev;
-    [SerializeField] private LayerMask unitLayerMask;
-    [SerializeField] private bool stopOnAnyUnitDead = false;
 
+    [SerializeField] private bool stopOnAnyUnitDead = false;
     private State state = State.None;
     private float stateTimer;
     private float recoilCooldownTimer;
@@ -164,15 +165,8 @@ public class ShootAction : BaseAction {
         List<GridPosition> validActionGridPositionList = new();
 
         foreach (GridPosition testGridPosition in candidateGridPositionList) {
-            if (GridManager.Instance.TryGetUnitAtGridPosition(
-                testGridPosition,
-                out Unit targetUnit
-            )) {
-                if (unit.IsEnemy() != targetUnit.IsEnemy()) {
-                    validActionGridPositionList.Add(testGridPosition);
-                } else {
-                    continue;
-                }
+            if (IsValidActionGridPosition(testGridPosition)) {
+                validActionGridPositionList.Add(testGridPosition);
             }
         }
 
@@ -222,6 +216,34 @@ public class ShootAction : BaseAction {
 
         SetActive(onActionComplete);
         ChangeState(State.Aiming);
+    }
+
+    public override bool IsValidActionGridPosition(GridPosition testGridPosition) {
+        if (!base.IsValidActionGridPosition(testGridPosition)) {
+            return false;
+        }
+
+        if (GridManager.Instance.TryGetUnitAtGridPosition(
+            testGridPosition,
+            out Unit targetUnit
+        )) {
+            if (unit.IsEnemy() == targetUnit.IsEnemy()) {
+                return false;
+            }
+        } else {
+            return false;
+        }
+
+        Vector3 shootPosition = shootPointTransform.position;
+        Vector3 targetPosition = targetUnit.GetShotPositionTransform().position;
+        Vector3 shootDirection = (targetPosition - shootPosition).normalized;
+
+        return !Physics.Raycast(
+            shootPosition,
+            shootDirection,
+            Vector3.Distance(shootPosition, targetPosition),
+            obstaclesLayerMask
+        );
     }
 
     public override List<GridPosition> GetInRangeGridPositionList() {

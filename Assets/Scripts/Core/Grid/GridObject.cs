@@ -1,74 +1,39 @@
-using System;
+using TMPro;
 using UnityEngine;
 
-public class GridObject : MonoBehaviour {
-    public event EventHandler<OnUnitChangedEventArgs> OnUnitChanged;
-    public class OnUnitChangedEventArgs : EventArgs {
-        public Unit unit;
-    }
+public class GridObject<TGridCell> : MonoBehaviour where TGridCell : GridCell {
+    [SerializeField] protected TextMeshPro mainText;
 
-    private GridSystem gridSystem;
-    private GridPosition gridPosition;
-    private Unit unit;
+    protected TGridCell gridCell;
 
-    public GridPosition GetGridPosition() {
-        return gridPosition;
-    }
-
-    public int GetCellSize() {
-        return gridSystem.GetCellSize();
-    }
-
-    public void SetUnit(Unit unit) {
-        if (this.unit != null) {
-            throw new InvalidOperationException(
-                $"Cannot set unit at grid object {this} because a unit is already assigned."
-            );
+    protected virtual void OnDestroy() {
+        if (gridCell != null) {
+            gridCell.OnDataChanged -= GridCell_OnDataChanged;
         }
-
-        this.unit = unit;
-
-        OnUnitChanged?.Invoke(this, new OnUnitChangedEventArgs {
-            unit = unit
-        });
     }
 
-    public void ClearUnit() {
-        unit = null;
-
-        OnUnitChanged?.Invoke(this, new OnUnitChangedEventArgs {
-            unit = unit
-        });
+    protected virtual void GridCell_OnDataChanged(object sender, GridCell.OnDataChangedEventArgs e) {
+        UpdateTexts();
     }
 
-    public Unit GetUnit() {
-        return unit;
+    protected virtual void UpdateTexts() {
+        mainText.text = gridCell.ToString();
     }
 
-    public bool HasUnit() {
-        return unit != null;
+    public virtual void Initialize(TGridCell gridCell) {
+        this.gridCell = gridCell;
+
+        gridCell.OnDataChanged += GridCell_OnDataChanged;
+
+        int cellSize = gridCell.GetCellSize();
+        float textTransformSize = GetOffsetTextRectTransformSize(cellSize);
+
+        mainText.rectTransform.sizeDelta = new Vector2(textTransformSize, textTransformSize);
+
+        UpdateTexts();
     }
 
-    public override string ToString() {
-        return $"{gridPosition}{(unit != null ? $"\n{unit}" : null)}";
-    }
-
-    public static GridObject CreateGridObject(
-        GridSystem gridSystem,
-        GridPosition gridPosition,
-        Transform parent = null
-    ) {
-        GridObject gridObject = Instantiate(
-            GameReferences.GetGameReferencesSO().gridObjectPrefab,
-            gridSystem.GetWorldPosition(gridPosition),
-            Quaternion.identity,
-            parent
-        );
-
-        gridObject.name = $"{nameof(GridObject)}(x:{gridPosition.x}-z:{gridPosition.z})";
-        gridObject.gridSystem = gridSystem;
-        gridObject.gridPosition = gridPosition;
-
-        return gridObject;
+    public float GetOffsetTextRectTransformSize(int cellSize) {
+        return cellSize - ((cellSize / 10f) * 2f);
     }
 }

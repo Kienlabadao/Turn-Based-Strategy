@@ -31,8 +31,8 @@ public abstract class BaseAction : MonoBehaviour {
 
     public abstract List<GridPosition> GetValidActionGridPositionList();
 
-    public virtual bool IsValidActionGridPosition(GridPosition gridPosition) {
-        return GetValidActionGridPositionList().Contains(gridPosition);
+    public virtual bool IsValidActionGridPosition(GridPosition testGridPosition) {
+        return GridManager.Instance.IsValidGridPosition(testGridPosition);
     }
 
     protected void SetActive(Action onActionComplete) {

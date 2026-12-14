@@ -1,29 +1,31 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
-public class GridSystem {
+public class GridSystem<TGridCell> where TGridCell : GridCell {
     private readonly int width;
     private readonly int height;
     private readonly int cellSize;
     private readonly bool centerAtOrigin;
     private readonly int xOffset;
     private readonly int zOffset;
-    private readonly GridObject[,] gridObjectArray;
+    private readonly TGridCell[,] gridCellArray;
 
     public GridSystem(
         int width,
         int height,
         int cellSize,
-        bool centerAtOrigin = false,
-        Transform parent = null
+        Func<GridPosition, int, TGridCell> createGridCell,
+        bool centerAtOrigin = false
     ) {
         this.width = width;
         this.height = height;
         this.cellSize = cellSize;
         this.centerAtOrigin = centerAtOrigin;
 
-        xOffset = CalculateGridOffset(width);
-        zOffset = CalculateGridOffset(height);
-        gridObjectArray = new GridObject[width, height];
+        xOffset = GetGridOffset(width);
+        zOffset = GetGridOffset(height);
+        gridCellArray = new TGridCell[width, height];
 
         int x;
         int z;
@@ -35,14 +37,34 @@ public class GridSystem {
 
                 GridPosition gridPosition = new(x, z);
 
-                gridObjectArray[widthIndex, heightIndex] =
-                    GridObject.CreateGridObject(this, gridPosition, parent);
+                gridCellArray[widthIndex, heightIndex] = createGridCell(gridPosition, cellSize);
             }
         }
     }
 
-    private int CalculateGridOffset(int size) {
+    private int GetGridOffset(int size) {
         return centerAtOrigin ? Mathf.FloorToInt(size / 2f) : 0;
+    }
+
+    public void CreateGridObjects(
+        GridObject<TGridCell> gridObjectPrefab,
+        Transform parent = null
+    ) {
+        foreach (TGridCell gridCell in gridCellArray) {
+            GridPosition gridPosition = gridCell.GetGridPosition();
+
+            GridObject<TGridCell> gridObject = GameObject.Instantiate(
+                gridObjectPrefab,
+                GetWorldPosition(gridPosition),
+                Quaternion.identity,
+                parent
+            );
+
+            gridObject.name =
+                    $"{gridObject.GetType().Name}({gridPosition.x}:{gridPosition.z})(Clone)";
+
+            gridObject.Initialize(GetGridCell(gridPosition));
+        }
     }
 
     public Vector3 GetWorldPosition(GridPosition gridPosition) {
@@ -56,12 +78,12 @@ public class GridSystem {
         );
     }
 
-    public GridObject GetGridObject(GridPosition gridPosition) {
-        return gridObjectArray[gridPosition.x + xOffset, gridPosition.z + zOffset];
+    public TGridCell GetGridCell(GridPosition gridPosition) {
+        return gridCellArray[gridPosition.x + xOffset, gridPosition.z + zOffset];
     }
 
-    public GridObject GetRandomGridObject() {
-        return gridObjectArray[
+    public TGridCell GetRandomGridCell() {
+        return gridCellArray[
             UnityEngine.Random.Range(0, width),
             UnityEngine.Random.Range(0, height)
         ];
@@ -73,6 +95,14 @@ public class GridSystem {
 
         return x >= 0 && x < width &&
                z >= 0 && z < height;
+    }
+
+    public IEnumerable<GridPosition> GetAllGridPositions() {
+        for (int x = 0; x < width; x++) {
+            for (int z = 0; z < height; z++) {
+                yield return new GridPosition(x - xOffset, z - zOffset);
+            }
+        }
     }
 
     public int GetCellSize() {

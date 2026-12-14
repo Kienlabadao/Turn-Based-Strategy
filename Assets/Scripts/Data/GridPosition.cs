@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+[Serializable]
 public struct GridPosition : IEquatable<GridPosition> {
     public int x;
     public int z;

@@ -36,6 +36,8 @@ public class UnitActionManager : MonoBehaviour {
         }
         Instance = this;
 
+        BaseAction.OnAnyActionStarted += BaseAction_OnAnyActionStarted;
+
         selectedUnit = defaultSelectedUnit;
         selectedActionSO = selectedUnit != null ?
             selectedUnit.GetActionSOArray()[0] :
@@ -69,7 +71,12 @@ public class UnitActionManager : MonoBehaviour {
     }
 
     private void OnDestroy() {
+        BaseAction.OnAnyActionStarted -= BaseAction_OnAnyActionStarted;
         TurnManager.Instance.OnTurnEnded -= TurnManager_OnTurnEnded;
+    }
+
+    private void BaseAction_OnAnyActionStarted(object sender, BaseAction.OnAnyActionStartedEventArgs e) {
+        PathfindingManager.Instance.ClearAllCachedPathLists();
     }
 
     private void TurnManager_OnTurnEnded(object sender, TurnManager.OnTurnEndedEventArgs e) {
@@ -115,6 +122,8 @@ public class UnitActionManager : MonoBehaviour {
 
     private void SetSelectedUnit(Unit selectedUnit) {
         this.selectedUnit = selectedUnit;
+
+        PathfindingManager.Instance.ClearAllCachedPathLists();
 
         SetSelectedActionSO(
             selectedUnit != null ?
