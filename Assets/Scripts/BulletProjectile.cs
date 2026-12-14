@@ -15,7 +15,6 @@ public class BulletProjectile : MonoBehaviour {
     [SerializeField] private float hitPositionOffsetDistance = .5f;
     [SerializeField] private float despawnTimerMax = 2f;
     [SerializeField] private float hitDespawnTimerMax = .2f;
-    [SerializeField] private bool friendlyFire = false;
 
     private Rigidbody rigidbody;
     private Vector3 moveDirection;
@@ -24,6 +23,7 @@ public class BulletProjectile : MonoBehaviour {
     private bool isInitialized;
     private bool isShooterUnitEnemy;
     private bool isDespawning = false;
+    private bool friendlyFire;
 
     private void Awake() {
         rigidbody = GetComponent<Rigidbody>();
@@ -45,6 +45,7 @@ public class BulletProjectile : MonoBehaviour {
 
     private void HandleMovement() {
         float distance = moveSpeed * Time.fixedDeltaTime;
+        bool isHit = false;
 
         if (Physics.SphereCast(
             transform.position,
@@ -57,37 +58,35 @@ public class BulletProjectile : MonoBehaviour {
             if (hit.collider.TryGetComponent(out IDamageable damageable)) {
                 if (damageable is Unit unit) {
                     if (unit.IsEnemy() != isShooterUnitEnemy || friendlyFire) {
+                        isHit = true;
+
                         OnUnitHit?.Invoke(this, new OnUnitHitEventArgs {
                             hitUnit = unit
                         });
 
                         unit.ReceiveHit(GetDamage(), hit.point, moveDirection);
-
-                        StartDespawning(hit);
-
-                        return;
                     }
                 } else {
-                    damageable.Damage(GetDamage());
+                    isHit = true;
 
-                    StartDespawning(hit);
+                    damageable.Damage(GetDamage());
                 }
             } else {
-                StartDespawning(hit);
+                isHit = true;
             }
         }
 
-        rigidbody.MovePosition(rigidbody.position + moveDirection * distance);
-    }
+        if (isHit) {
+            isDespawning = true;
+            despawnTimer = hitDespawnTimerMax;
 
-    private void StartDespawning(RaycastHit hit) {
-        isDespawning = true;
-        despawnTimer = hitDespawnTimerMax;
+            Vector3 hitPosition = hit.point + moveDirection * hitPositionOffsetDistance;
+            rigidbody.MovePosition(hitPosition);
 
-        Vector3 hitPosition = hit.point + moveDirection * hitPositionOffsetDistance;
-        rigidbody.MovePosition(hitPosition);
-
-        Instantiate(bulletHitVfxPrefab, hitPosition, Quaternion.identity);
+            Instantiate(bulletHitVfxPrefab, hitPosition, Quaternion.identity);
+        } else {
+            rigidbody.MovePosition(rigidbody.position + moveDirection * distance);
+        }
     }
 
     private void HandleDespawn() {
@@ -109,10 +108,12 @@ public class BulletProjectile : MonoBehaviour {
     public void Initialize(
         Vector3 shootPosition,
         float baseDamage,
-        bool isShooterUnitEnemy
+        bool isShooterUnitEnemy,
+        bool friendlyFire = false
     ) {
         this.baseDamage = baseDamage;
         this.isShooterUnitEnemy = isShooterUnitEnemy;
+        this.friendlyFire = friendlyFire;
         moveDirection = (shootPosition - transform.position).normalized;
 
         isInitialized = true;

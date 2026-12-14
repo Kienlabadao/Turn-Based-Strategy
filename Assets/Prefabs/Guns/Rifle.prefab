@@ -52,18 +52,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Rifle
       objectReference: {fileID: 0}
-    - target: {fileID: 4197051430849410502, guid: 21a0cee5fb576804ea908e4fe93f9def, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -0.0045
-      objectReference: {fileID: 0}
-    - target: {fileID: 4197051430849410502, guid: 21a0cee5fb576804ea908e4fe93f9def, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.072
-      objectReference: {fileID: 0}
-    - target: {fileID: 4197051430849410502, guid: 21a0cee5fb576804ea908e4fe93f9def, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0.783
-      objectReference: {fileID: 0}
     - target: {fileID: 4995769339184195538, guid: 21a0cee5fb576804ea908e4fe93f9def, type: 3}
       propertyPath: m_Name
       value: TestAmmo
@@ -78,15 +66,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6104143945512609055, guid: 21a0cee5fb576804ea908e4fe93f9def, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.005
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6104143945512609055, guid: 21a0cee5fb576804ea908e4fe93f9def, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.0165
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6104143945512609055, guid: 21a0cee5fb576804ea908e4fe93f9def, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.05
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6104143945512609055, guid: 21a0cee5fb576804ea908e4fe93f9def, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x

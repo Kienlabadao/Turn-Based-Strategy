@@ -5,11 +5,6 @@ using UnityEngine;
 public class ShootAction : BaseAction {
     private const float ROTATION_TOLERANCE = 0.01f;
 
-    private enum TargetDetectionMethod {
-        Chebyshev,
-        Manhattan,
-        PhysicsOverlap
-    }
     public enum State {
         None,
         Aiming,
@@ -29,7 +24,7 @@ public class ShootAction : BaseAction {
     [SerializeField] private BulletProjectile bulletProjectilePrefab;
     [SerializeField] private Transform shootPointTransform;
     [SerializeField] private LayerMask unitLayerMask;
-    [SerializeField] private LayerMask obstaclesLayerMask;
+    [SerializeField] private LayerMask hitLayerMask;
     [SerializeField] private int baseDamage = 40;
     [SerializeField] private int maxShootDistance = 4;
     [SerializeField] private float rotateSpeed = 540f;
@@ -37,9 +32,11 @@ public class ShootAction : BaseAction {
     [SerializeField] private float aimingTransitionStateTime = .5f;
     [SerializeField] private float reloadingStateTime = 3f;
     [SerializeField] private float recoilDuration = .3f;
-    [SerializeField] private TargetDetectionMethod targetDetectionMethod = TargetDetectionMethod.Chebyshev;
-
+    [SerializeField] private bool friendlyFire = false;
     [SerializeField] private bool stopOnAnyUnitDead = false;
+    [SerializeField] private int colliderBufferSize = 50;
+
+    private Collider[] colliderArray;
     private State state = State.None;
     private float stateTimer;
     private float recoilCooldownTimer;
@@ -49,6 +46,12 @@ public class ShootAction : BaseAction {
     private bool isRotatedToTarget = false;
     private bool isKilledAnyUnit = false;
     private int remainingShots = 0;
+
+    protected override void Awake() {
+        base.Awake();
+
+        colliderArray = new Collider[colliderBufferSize];
+    }
 
     private void Update() {
         if (!isActive) {
@@ -115,7 +118,8 @@ public class ShootAction : BaseAction {
                 bulletProjectile.Initialize(
                     shootPosition,
                     baseDamage,
-                    unit.IsEnemy()
+                    unit.IsEnemy(),
+                    friendlyFire
                 );
             } else {
                 ChangeState(State.Reloading);
@@ -136,6 +140,8 @@ public class ShootAction : BaseAction {
 
         switch (state) {
             case State.None:
+                transform.position = unit.GetWorldPosition();
+
                 SetInactive();
 
                 break;
@@ -173,30 +179,97 @@ public class ShootAction : BaseAction {
         return validActionGridPositionList;
     }
 
-    private List<GridPosition> GetValidActionGridPositionListByPhysicsOverlap() {
-        List<GridPosition> validActionGridPositionList = new();
-        GridPosition unitGridPosition = unit.GetGridPosition();
-        Vector3 position = GridManager.Instance.GetWorldPosition(unitGridPosition);
 
-        Collider2D[] collider2DArray = Physics2D.OverlapCircleAll(
-            position,
-            maxShootDistance,
-            unitLayerMask
-        );
 
-        foreach (Collider2D collider2D in collider2DArray) {
-            Unit targetUnit = collider2D.GetComponent<Unit>();
+    private void CalculateUnitTransformToAlignWithTarget(
+        Unit targetUnit,
+        out Quaternion unitTargetRotation,
+        out Vector3 unitTargetPosition
+    ) {
+        Vector3 unitWorldPosition = unit.GetWorldPosition();
+        Quaternion currentRotation = unit.transform.rotation;
 
-            if (unit.IsEnemy() == targetUnit.IsEnemy()) {
-                continue;
-            }
+        Vector3 gunOriginWorldPosition =
+            shootPointTransform.parent.position;
+        Vector3 shootPointWorldPosition = shootPointTransform.position;
+        Vector3 targetShotWorldPosition =
+            targetUnit.GetShotPositionTransform().position;
 
-            //if (Physics.Raycast()) {
-            //    validActionGridPositionList.Add(testGridPosition);
-            //}
-        }
+        // Step 1: Align the gun's firing direction with the target.
+        Quaternion rotationAfterAligningShootPointWithTarget =
+            CalculateRotationToAlignShootPointWithTarget(
+                unitWorldPosition,
+                shootPointWorldPosition,
+                targetShotWorldPosition,
+                currentRotation
+            );
 
-        return validActionGridPositionList;
+        Quaternion rotationOffsetAfterAligningShootPointWithTarget =
+            rotationAfterAligningShootPointWithTarget * Quaternion.Inverse(currentRotation);
+
+        // Calculate the shoot point and gun origin positions after the initial rotation.
+        Vector3 shootPointPositionAfterAligningWithTarget =
+            MathUtils.RotatePointAroundPivot(
+                shootPointWorldPosition,
+                unitWorldPosition,
+                rotationOffsetAfterAligningShootPointWithTarget
+            );
+
+        Vector3 gunOriginAfterAligningShootPointWithTarget =
+            MathUtils.RotatePointAroundPivot(
+                gunOriginWorldPosition,
+                unitWorldPosition,
+                rotationOffsetAfterAligningShootPointWithTarget
+            );
+
+        // Step 2: Align the gun origin with the target firing direction.
+        Vector3 gunDirection =
+            shootPointPositionAfterAligningWithTarget -
+            gunOriginAfterAligningShootPointWithTarget;
+
+        Vector3 targetDirection =
+            targetShotWorldPosition -
+            shootPointPositionAfterAligningWithTarget;
+
+        Quaternion rotationOffsetAfterAligningGunOrigin =
+            MathUtils.CalculateRotationOffset(gunDirection, targetDirection);
+
+        unitTargetRotation =
+            rotationOffsetAfterAligningGunOrigin * rotationAfterAligningShootPointWithTarget;
+
+        Quaternion finalRotationOffset =
+            unitTargetRotation * Quaternion.Inverse(currentRotation);
+
+        Vector3 finalShootPointWorldPosition =
+            MathUtils.RotatePointAroundPivot(
+                shootPointWorldPosition,
+                unitWorldPosition,
+                finalRotationOffset
+            );
+
+        // Preserve the shoot point position achieved after the first rotation.
+        unitTargetPosition =
+            unitWorldPosition +
+            shootPointPositionAfterAligningWithTarget -
+            finalShootPointWorldPosition;
+    }
+
+    private Quaternion CalculateRotationToAlignShootPointWithTarget(
+        Vector3 unitWorldPosition,
+        Vector3 shootPointWorldPosition,
+        Vector3 targetShotWorldPosition,
+        Quaternion currentRotation
+    ) {
+        Vector3 shootDirection =
+            shootPointWorldPosition - unitWorldPosition;
+
+        Vector3 targetDirection =
+            targetShotWorldPosition - unitWorldPosition;
+
+        Quaternion rotationOffset =
+            MathUtils.CalculateRotationOffset(shootDirection, targetDirection);
+
+        return rotationOffset * currentRotation;
     }
 
     protected override ActionSO GetActionSORef() {
@@ -208,8 +281,15 @@ public class ShootAction : BaseAction {
         targetUnit = GridManager.Instance.GetUnitAtGridPosition(gridPosition);
 
         Vector3 targetUnitDirection = targetUnit.GetWorldPosition() - unit.GetWorldPosition();
-        targetRotation = Quaternion.LookRotation(targetUnitDirection);
         shootPosition = targetUnit.GetShotPositionTransform().position;
+
+        CalculateUnitTransformToAlignWithTarget(
+            targetUnit,
+            out Quaternion unitTargetRotation,
+            out Vector3 unitTargetPosition
+        );
+        targetRotation = unitTargetRotation;
+        transform.position = unitTargetPosition;
 
         isKilledAnyUnit = false;
         isRotatedToTarget = false;
@@ -227,48 +307,84 @@ public class ShootAction : BaseAction {
             testGridPosition,
             out Unit targetUnit
         )) {
-            if (unit.IsEnemy() == targetUnit.IsEnemy()) {
+            if (unit.IsEnemy() == targetUnit.IsEnemy() && !friendlyFire) {
                 return false;
             }
         } else {
             return false;
         }
 
-        Vector3 shootPosition = shootPointTransform.position;
+        Vector3 unitWorldPosition = unit.GetWorldPosition();
+
+        CalculateUnitTransformToAlignWithTarget(
+            targetUnit,
+            out Quaternion targetRotation,
+            out Vector3 _
+        );
+        Vector3 shootPosition = unitWorldPosition + targetRotation *
+            (shootPointTransform.position - unitWorldPosition);
+
         Vector3 targetPosition = targetUnit.GetShotPositionTransform().position;
         Vector3 shootDirection = (targetPosition - shootPosition).normalized;
 
-        return !Physics.Raycast(
+        if (Physics.Raycast(
             shootPosition,
             shootDirection,
+            out RaycastHit hit,
             Vector3.Distance(shootPosition, targetPosition),
-            obstaclesLayerMask
-        );
+            hitLayerMask
+        )) {
+            if (hit.collider.TryGetComponent(out IDamageable damageable)) {
+                if (damageable is Unit hitUnit) {
+                    return hitUnit == targetUnit;
+                } else {
+                    return false;
+                }
+            } else {
+                return false;
+            }
+        } else {
+            return false;
+        }
     }
 
     public override List<GridPosition> GetInRangeGridPositionList() {
-        GridPosition unitGridPosition = unit.GetGridPosition();
+        List<GridPosition> candidateGridPositionList = new();
+        Vector3 unitWorldPosition = unit.GetWorldPosition();
 
-        List<GridPosition> candidateGridPositionList = targetDetectionMethod switch {
-            TargetDetectionMethod.Manhattan => GridPosition.GetGridPositionsInManhattanDistance(
-                unitGridPosition,
-                maxShootDistance
-            ),
-            TargetDetectionMethod.Chebyshev => GridPosition.GetGridPositionsInChebyshevDistance(
-                unitGridPosition,
-                maxShootDistance
-            ),
-            TargetDetectionMethod.PhysicsOverlap => throw new NotImplementedException(
-                $"TargetDetectionMethod {targetDetectionMethod} not implemented!"
-            ),
-            _ => throw new NotImplementedException(
-                $"TargetDetectionMethod {targetDetectionMethod} not implemented!"
-            ),
-        };
-
-        candidateGridPositionList.RemoveAll(
-            gridPosition => !GridManager.Instance.IsValidGridPosition(gridPosition)
+        Vector3 originPosition = new(
+            unitWorldPosition.x,
+            shootPointTransform.position.y,
+            unitWorldPosition.z
         );
+
+        float shootPointOffset = Vector3.Distance(
+            originPosition,
+            shootPointTransform.position
+        );
+
+        float searchRadius = maxShootDistance + shootPointOffset;
+
+        int colliderCount = Physics.OverlapSphereNonAlloc(
+            originPosition,
+            searchRadius,
+            colliderArray,
+            hitLayerMask
+        );
+
+        if (colliderCount == colliderArray.Length) {
+            Debug.LogWarning("Collider buffer size limit reached. It might be insufficient.");
+        }
+
+        for (int index = 0; index < colliderCount; index++) {
+            Collider collider = colliderArray[index];
+
+            if (collider.TryGetComponent(out IDamageable damageable)) {
+                if (damageable is Unit unit) {
+                    candidateGridPositionList.Add(unit.GetGridPosition());
+                }
+            }
+        }
 
         return candidateGridPositionList;
     }
