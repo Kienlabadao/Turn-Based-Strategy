@@ -4,12 +4,23 @@ public class UnitRigWeaponAimingLayer : RigConstraintLayer {
     [SerializeField] private Transform weaponConstraints;
 
     private MultiAimConstraint weaponConstraintsMultiAimConstraint;
+    private MultiPositionConstraint weaponConstraintsMultiPositionConstraint;
 
     protected override void Awake() {
         base.Awake();
 
         weaponConstraintsMultiAimConstraint =
             weaponConstraints.GetComponent<MultiAimConstraint>();
+        weaponConstraintsMultiPositionConstraint =
+            weaponConstraints.GetComponent<MultiPositionConstraint>();
+    }
+
+    public void SetOffset(Vector3 offset) {
+        ModifyMultiPositionConstraintData(weaponConstraintsMultiPositionConstraint, data => {
+            data.offset = offset;
+
+            return data;
+        });
     }
 
     public void SetFollowTarget(Transform targetTransform, float weight = 1f) {

@@ -34,6 +34,32 @@ public abstract class RigConstraintLayer : MonoBehaviour {
         return data;
     }
 
+    protected void ModifyMultiPositionConstraintData(
+        MultiPositionConstraint multiPositionConstraint,
+        Func<MultiPositionConstraintData, MultiPositionConstraintData> modifyData
+    ) {
+        MultiPositionConstraintData data = multiPositionConstraint.data;
+
+        data = modifyData(data);
+
+        multiPositionConstraint.data = data;
+
+        RebuildRig();
+    }
+
+    protected void ModifyTwoBoneIKConstraintData(
+        TwoBoneIKConstraint twoBoneIKConstraint,
+        Func<TwoBoneIKConstraintData, TwoBoneIKConstraintData> modifyData
+    ) {
+        TwoBoneIKConstraintData data = twoBoneIKConstraint.data;
+
+        data = modifyData(data);
+
+        twoBoneIKConstraint.data = data;
+
+        RebuildRig();
+    }
+
     protected void RebuildRig() {
         rigBuilder.Build();
     }

@@ -858,6 +858,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7132169397802959681, guid: 82384916b86cc4b4ab1d6461684d13f1, type: 3}
+      propertyPath: m_WarningMessage
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 7871685608581165519, guid: 82384916b86cc4b4ab1d6461684d13f1, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -1899,6 +1903,10 @@ PrefabInstance:
     - target: {fileID: 6790590442339436100, guid: 82384916b86cc4b4ab1d6461684d13f1, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7132169397802959681, guid: 82384916b86cc4b4ab1d6461684d13f1, type: 3}
+      propertyPath: m_WarningMessage
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 7871685608581165519, guid: 82384916b86cc4b4ab1d6461684d13f1, type: 3}
       propertyPath: m_AnchorMax.y
@@ -3132,6 +3140,50 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!1 &616555371
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 616555372}
+  - component: {fileID: 616555373}
+  m_Layer: 0
+  m_Name: BulletSpawnManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &616555372
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 616555371}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1008715316}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &616555373
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 616555371}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3aa6c0a831ef354409e1bb9eb8380412, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BulletSpawnManager
 --- !u!1 &637248327
 GameObject:
   m_ObjectHideFlags: 0
@@ -3351,6 +3403,10 @@ PrefabInstance:
     - target: {fileID: 3640650205398999634, guid: 8d1730986e47df84a92b319eb503a25d, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4413921327878983900, guid: 8d1730986e47df84a92b319eb503a25d, type: 3}
+      propertyPath: m_WarningMessage
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 5362627755608485111, guid: 8d1730986e47df84a92b319eb503a25d, type: 3}
       propertyPath: m_AnchorMax.y
@@ -4610,6 +4666,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7132169397802959681, guid: 82384916b86cc4b4ab1d6461684d13f1, type: 3}
+      propertyPath: m_WarningMessage
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 7871685608581165519, guid: 82384916b86cc4b4ab1d6461684d13f1, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -5000,6 +5060,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7132169397802959681, guid: 82384916b86cc4b4ab1d6461684d13f1, type: 3}
+      propertyPath: m_WarningMessage
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 7871685608581165519, guid: 82384916b86cc4b4ab1d6461684d13f1, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -5238,6 +5302,7 @@ Transform:
   - {fileID: 1210276219}
   - {fileID: 812242643}
   - {fileID: 977575182}
+  - {fileID: 616555372}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1013866088
@@ -5524,6 +5589,10 @@ PrefabInstance:
     - target: {fileID: 3640650205398999634, guid: 8d1730986e47df84a92b319eb503a25d, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4413921327878983900, guid: 8d1730986e47df84a92b319eb503a25d, type: 3}
+      propertyPath: m_WarningMessage
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 5362627755608485111, guid: 8d1730986e47df84a92b319eb503a25d, type: 3}
       propertyPath: m_AnchorMax.y
@@ -6714,6 +6783,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7132169397802959681, guid: 82384916b86cc4b4ab1d6461684d13f1, type: 3}
+      propertyPath: m_WarningMessage
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 7871685608581165519, guid: 82384916b86cc4b4ab1d6461684d13f1, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -7152,6 +7225,10 @@ PrefabInstance:
     - target: {fileID: 6790590442339436100, guid: 82384916b86cc4b4ab1d6461684d13f1, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7132169397802959681, guid: 82384916b86cc4b4ab1d6461684d13f1, type: 3}
+      propertyPath: m_WarningMessage
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 7871685608581165519, guid: 82384916b86cc4b4ab1d6461684d13f1, type: 3}
       propertyPath: m_AnchorMax.y

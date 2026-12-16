@@ -4,6 +4,8 @@ using UnityEngine;
 
 [RequireComponent(typeof(HealthSystem))]
 public class Unit : MonoBehaviour, IHasHealth, IDamageable, IHealable {
+    [SerializeField] private GunSO gunSO;
+    [SerializeField] private Transform weaponHolderTransform;
     [SerializeField] private Transform shotPositionTransform;
     [SerializeField] private Transform headshotPositionTransform;
     [SerializeField] private Transform firstPersonShootingCameraViewPositionTransform;
@@ -12,6 +14,7 @@ public class Unit : MonoBehaviour, IHasHealth, IDamageable, IHealable {
     [SerializeField] private int actionPointsMax = 2;
     [SerializeField] private SortOrder actionSortOrder = SortOrder.Ascending;
     [SerializeField] private bool isEnemy = false;
+    [SerializeField] private bool friendlyFire = false;
 
     public static event EventHandler<OnAnyActionPointsChangedEventArgs> OnAnyActionPointsChanged;
     public class OnAnyActionPointsChangedEventArgs : EventArgs {
@@ -30,12 +33,17 @@ public class Unit : MonoBehaviour, IHasHealth, IDamageable, IHealable {
         public Vector3? hitPosition;
         public Vector3? hitDirection;
     }
+    public event EventHandler<OnGunChangedEventArgs> OnGunChanged;
+    public class OnGunChangedEventArgs : EventArgs {
+        public GunSO gunSO;
+    }
 
     private HealthSystem healthSystem;
     private GridPosition gridPosition;
     private BaseAction[] baseActionArray;
     private ActionSO[] actionSOArray;
     private int actionPoints;
+    private Gun gun;
     private Vector3? hitPosition;
     private Vector3? hitDirection;
     private readonly Dictionary<ActionSO, List<GridPosition>> inRangeGridPositionListDictionary = new();
@@ -52,6 +60,25 @@ public class Unit : MonoBehaviour, IHasHealth, IDamageable, IHealable {
 
         InitializeActionSOArray();
         InitializeGridPosition();
+
+        // GridManager are set to run first in script execution order
+        gun = Gun.Spawn(
+            gunSO,
+            weaponHolderTransform,
+            GridManager.Instance.GetCellSize(),
+            isEnemy,
+            friendlyFire
+        );
+
+        weaponHolderTransform.localRotation = Quaternion.Euler(gunSO.spawnRotation);
+
+        foreach (BaseAction baseAction in baseActionArray) {
+            if (baseAction is ShootAction shootAction) {
+                shootAction.SetGun(gun);
+
+                break;
+            }
+        }
     }
 
     private void Start() {
@@ -271,6 +298,18 @@ public class Unit : MonoBehaviour, IHasHealth, IDamageable, IHealable {
 
     public void HealFull() {
         healthSystem.HealFull();
+    }
+
+    public bool IsFriendlyFire() {
+        return friendlyFire;
+    }
+
+    public Gun GetCurrentGun() {
+        return gun;
+    }
+
+    public GunSO GetCurrentGunSO() {
+        return gunSO;
     }
 
     public Transform GetShotPositionTransform() {

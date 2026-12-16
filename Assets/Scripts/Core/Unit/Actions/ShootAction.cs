@@ -27,43 +27,28 @@ public class ShootAction : BaseAction {
     }
     public event EventHandler OnReloadingEnded;
 
-    [SerializeField] private BulletProjectile bulletProjectilePrefab;
-    [SerializeField] private Transform shootPointTransform;
-    [SerializeField] private LayerMask unitLayerMask;
     [SerializeField] private LayerMask hitLayerMask;
-    [SerializeField] private int baseDamage = 40;
-    [SerializeField] private int maxGridShootDistance = 4;
     [SerializeField] private float rotateSpeed = 540f;
-    [SerializeField] private int shotAmount = 1;
+    [SerializeField] private int shotAmount = 5;
     [SerializeField] private float aimingTransitionStateTime = .5f;
     [SerializeField] private float reloadingStateTime = 3f;
-    [SerializeField] private float recoilDuration = .3f;
-    [SerializeField] private bool friendlyFire = false;
-    [SerializeField] private bool stopOnAnyUnitDead = false;
     [SerializeField] private int colliderBufferSize = 50;
 
     private Collider[] colliderArray;
     private State state = State.None;
     private float stateTimer;
-    private float recoilCooldownTimer;
     private Unit targetUnit;
-    private Vector3 shootPosition;
+    private Gun gun;
+    private Vector3 targetShootPosition;
     private Quaternion targetRotation;
     private float maxShootDistance;
     private bool isRotatedToTarget = false;
-    private bool isKilledAnyUnit = false;
     private int remainingShots = 0;
 
     protected override void Awake() {
         base.Awake();
 
         colliderArray = new Collider[colliderBufferSize];
-    }
-
-    private void Start() {
-        maxShootDistance =
-            maxGridShootDistance * GridManager.Instance.GetCellSize() +
-            SHOOT_DISTANCE_OFFSET_GUN_LENGTH;
     }
 
     private void Update() {
@@ -113,39 +98,39 @@ public class ShootAction : BaseAction {
     }
 
     private void HandleShooting() {
-        recoilCooldownTimer -= Time.deltaTime;
+        if (gun.TryShoot(targetShootPosition)) {
+            remainingShots--;
 
-        if (recoilCooldownTimer <= 0f) {
-            if (remainingShots > 0 && !(stopOnAnyUnitDead && isKilledAnyUnit)) {
-                recoilCooldownTimer = recoilDuration;
-                remainingShots--;
-
-                BulletProjectile bulletProjectile = Instantiate(
-                    bulletProjectilePrefab,
-                    shootPointTransform.position,
-                    Quaternion.identity
-                );
-
-                bulletProjectile.OnUnitHit += BulletProjectile_OnUnitHit;
-
-                bulletProjectile.Initialize(
-                    shootPosition,
-                    baseDamage,
-                    unit.IsEnemy(),
-                    friendlyFire
-                );
-            } else {
+            if (remainingShots <= 0) {
                 ChangeState(State.Reloading);
             }
         }
-    }
 
-    private void BulletProjectile_OnUnitHit(object sender, BulletProjectile.OnUnitHitEventArgs e) {
-        e.hitUnit.OnDead += HitUnit_OnDead;
-    }
+        //recoilCooldownTimer -= Time.deltaTime;
 
-    private void HitUnit_OnDead(object sender, Unit.OnDeadEventArgs e) {
-        isKilledAnyUnit = true;
+        //if (recoilCooldownTimer <= 0f) {
+        //    if (remainingShots > 0 && !(stopOnAnyUnitDead && isKilledAnyUnit)) {
+        //        recoilCooldownTimer = recoilDuration;
+        //        remainingShots--;
+
+        //        BulletProjectile bulletProjectile = Instantiate(
+        //            bulletProjectilePrefab,
+        //            shootPointTransform.position,
+        //            Quaternion.identity
+        //        );
+
+        //        bulletProjectile.OnUnitHit += BulletProjectile_OnUnitHit;
+
+        //        bulletProjectile.Initialize(
+        //            shootPosition,
+        //            baseDamage,
+        //            unit.IsEnemy(),
+        //            friendlyFire
+        //        );
+        //    } else {
+        //        ChangeState(State.Reloading);
+        //    }
+        //}
     }
 
     private void ChangeState(State state) {
@@ -165,16 +150,15 @@ public class ShootAction : BaseAction {
                 break;
             case State.Aiming:
                 OnAimingStarted?.Invoke(this, new OnAimingStartedEventArgs {
-                    shootPosition = shootPosition
+                    shootPosition = targetShootPosition
                 });
 
                 break;
             case State.Shooting:
                 remainingShots = shotAmount;
-                recoilCooldownTimer = 0f;
 
                 OnShootingStarted?.Invoke(this, new OnShootingStartedEventArgs {
-                    recoilDuration = recoilDuration
+                    recoilDuration = gun.GetGunSO().shootConfigurationSO.fireRate
                 });
 
                 break;
@@ -207,6 +191,12 @@ public class ShootAction : BaseAction {
         return GameReferences.GetGameReferencesSO().actionReferencesSO.shootActionSO;
     }
 
+    public void SetGun(Gun gun) {
+        this.gun = gun;
+
+        maxShootDistance = gun.GetMaxRange() + SHOOT_DISTANCE_OFFSET_GUN_LENGTH;
+    }
+
     public override void TakeAction(GridPosition gridPosition, Action onActionComplete) {
         state = State.None;
         targetUnit = GridManager.Instance.GetUnitAtGridPosition(gridPosition);
@@ -214,12 +204,11 @@ public class ShootAction : BaseAction {
         Vector3 shootDirection =
             (targetUnit.GetWorldPosition() - unit.GetWorldPosition()).normalized;
 
-        shootPosition = targetUnit.GetShotPositionTransform().position;
+        targetShootPosition = targetUnit.GetShotPositionTransform().position;
         targetRotation = Quaternion.LookRotation(shootDirection);
 
-        UnitAimPointHandler.Instance.SetPosition(shootPosition);
+        UnitAimPointHandler.Instance.SetPosition(targetShootPosition);
 
-        isKilledAnyUnit = false;
         isRotatedToTarget = false;
 
         SetActive(onActionComplete);
@@ -235,7 +224,7 @@ public class ShootAction : BaseAction {
             testGridPosition,
             out Unit targetUnit
         )) {
-            if (unit.IsEnemy() == targetUnit.IsEnemy() && !friendlyFire) {
+            if (unit.IsEnemy() == targetUnit.IsEnemy() && !unit.IsFriendlyFire()) {
                 return false;
             }
         } else {
@@ -271,22 +260,9 @@ public class ShootAction : BaseAction {
         List<GridPosition> candidateGridPositionList = new();
         Vector3 unitWorldPosition = unit.GetWorldPosition();
 
-        Vector3 originPosition = new(
-            unitWorldPosition.x,
-            shootPointTransform.position.y,
-            unitWorldPosition.z
-        );
-
-        float shootPointOffset = Vector3.Distance(
-            originPosition,
-            shootPointTransform.position
-        );
-
-        float searchRadius = maxShootDistance + shootPointOffset;
-
         int colliderCount = Physics.OverlapSphereNonAlloc(
-            originPosition,
-            searchRadius,
+            unitWorldPosition,
+            maxShootDistance,
             colliderArray,
             hitLayerMask
         );

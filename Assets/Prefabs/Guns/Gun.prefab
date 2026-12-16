@@ -41,6 +41,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2166531710326352784}
+  - component: {fileID: 8749210347322493088}
   m_Layer: 0
   m_Name: Gun
   m_TagString: Untagged
@@ -57,15 +58,30 @@ Transform:
   m_GameObject: {fileID: 4118854929993297135}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 2.21254, y: 0.85066, z: 1.78828}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4197051430849410502}
-  - {fileID: 1435748469127911877}
   - {fileID: 4997993815962753132}
+  - {fileID: 1435748469127911877}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8749210347322493088
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4118854929993297135}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8aeca6f4c9092ea4780ad19351ad1388, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GunModel
+  shootPositionTransform: {fileID: 4197051430849410502}
+  leftHandGripTargetTransform: {fileID: 4997993815962753132}
+  rightHandGripTargetTransform: {fileID: 1435748469127911877}
 --- !u!1 &4995769339184195538
 GameObject:
   m_ObjectHideFlags: 0
