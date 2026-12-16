@@ -77,4 +77,8 @@ public class GridManager : MonoBehaviour {
         ClearUnitAtGridPosition(fromGridPosition);
         SetUnitAtGridPosition(toGridPosition, unit);
     }
+
+    public int GetCellSize() {
+        return cellSize;
+    }
 }

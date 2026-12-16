@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 public class ShootAction : BaseAction {
+    private const float SHOOT_DISTANCE_OFFSET_GUN_LENGTH = 0.5f;
     private const float ROTATION_TOLERANCE = 0.01f;
 
     public enum State {
@@ -12,6 +13,10 @@ public class ShootAction : BaseAction {
         Reloading
     }
 
+    public event EventHandler<OnAimingStartedEventArgs> OnAimingStarted;
+    public class OnAimingStartedEventArgs : EventArgs {
+        public Vector3 shootPosition;
+    }
     public event EventHandler<OnShootingStartedEventArgs> OnShootingStarted;
     public class OnShootingStartedEventArgs : EventArgs {
         public float recoilDuration;
@@ -20,13 +25,14 @@ public class ShootAction : BaseAction {
     public class OnReloadingStartedEventArgs : EventArgs {
         public float reloadingDuration;
     }
+    public event EventHandler OnReloadingEnded;
 
     [SerializeField] private BulletProjectile bulletProjectilePrefab;
     [SerializeField] private Transform shootPointTransform;
     [SerializeField] private LayerMask unitLayerMask;
     [SerializeField] private LayerMask hitLayerMask;
     [SerializeField] private int baseDamage = 40;
-    [SerializeField] private int maxShootDistance = 4;
+    [SerializeField] private int maxGridShootDistance = 4;
     [SerializeField] private float rotateSpeed = 540f;
     [SerializeField] private int shotAmount = 1;
     [SerializeField] private float aimingTransitionStateTime = .5f;
@@ -43,6 +49,7 @@ public class ShootAction : BaseAction {
     private Unit targetUnit;
     private Vector3 shootPosition;
     private Quaternion targetRotation;
+    private float maxShootDistance;
     private bool isRotatedToTarget = false;
     private bool isKilledAnyUnit = false;
     private int remainingShots = 0;
@@ -51,6 +58,12 @@ public class ShootAction : BaseAction {
         base.Awake();
 
         colliderArray = new Collider[colliderBufferSize];
+    }
+
+    private void Start() {
+        maxShootDistance =
+            maxGridShootDistance * GridManager.Instance.GetCellSize() +
+            SHOOT_DISTANCE_OFFSET_GUN_LENGTH;
     }
 
     private void Update() {
@@ -136,13 +149,24 @@ public class ShootAction : BaseAction {
     }
 
     private void ChangeState(State state) {
+        switch (this.state) {
+            case State.Reloading:
+                OnReloadingEnded?.Invoke(this, EventArgs.Empty);
+
+                break;
+        }
+
         this.state = state;
 
         switch (state) {
             case State.None:
-                transform.position = unit.GetWorldPosition();
-
                 SetInactive();
+
+                break;
+            case State.Aiming:
+                OnAimingStarted?.Invoke(this, new OnAimingStartedEventArgs {
+                    shootPosition = shootPosition
+                });
 
                 break;
             case State.Shooting:
@@ -179,99 +203,6 @@ public class ShootAction : BaseAction {
         return validActionGridPositionList;
     }
 
-
-
-    private void CalculateUnitTransformToAlignWithTarget(
-        Unit targetUnit,
-        out Quaternion unitTargetRotation,
-        out Vector3 unitTargetPosition
-    ) {
-        Vector3 unitWorldPosition = unit.GetWorldPosition();
-        Quaternion currentRotation = unit.transform.rotation;
-
-        Vector3 gunOriginWorldPosition =
-            shootPointTransform.parent.position;
-        Vector3 shootPointWorldPosition = shootPointTransform.position;
-        Vector3 targetShotWorldPosition =
-            targetUnit.GetShotPositionTransform().position;
-
-        // Step 1: Align the gun's firing direction with the target.
-        Quaternion rotationAfterAligningShootPointWithTarget =
-            CalculateRotationToAlignShootPointWithTarget(
-                unitWorldPosition,
-                shootPointWorldPosition,
-                targetShotWorldPosition,
-                currentRotation
-            );
-
-        Quaternion rotationOffsetAfterAligningShootPointWithTarget =
-            rotationAfterAligningShootPointWithTarget * Quaternion.Inverse(currentRotation);
-
-        // Calculate the shoot point and gun origin positions after the initial rotation.
-        Vector3 shootPointPositionAfterAligningWithTarget =
-            MathUtils.RotatePointAroundPivot(
-                shootPointWorldPosition,
-                unitWorldPosition,
-                rotationOffsetAfterAligningShootPointWithTarget
-            );
-
-        Vector3 gunOriginAfterAligningShootPointWithTarget =
-            MathUtils.RotatePointAroundPivot(
-                gunOriginWorldPosition,
-                unitWorldPosition,
-                rotationOffsetAfterAligningShootPointWithTarget
-            );
-
-        // Step 2: Align the gun origin with the target firing direction.
-        Vector3 gunDirection =
-            shootPointPositionAfterAligningWithTarget -
-            gunOriginAfterAligningShootPointWithTarget;
-
-        Vector3 targetDirection =
-            targetShotWorldPosition -
-            shootPointPositionAfterAligningWithTarget;
-
-        Quaternion rotationOffsetAfterAligningGunOrigin =
-            MathUtils.CalculateRotationOffset(gunDirection, targetDirection);
-
-        unitTargetRotation =
-            rotationOffsetAfterAligningGunOrigin * rotationAfterAligningShootPointWithTarget;
-
-        Quaternion finalRotationOffset =
-            unitTargetRotation * Quaternion.Inverse(currentRotation);
-
-        Vector3 finalShootPointWorldPosition =
-            MathUtils.RotatePointAroundPivot(
-                shootPointWorldPosition,
-                unitWorldPosition,
-                finalRotationOffset
-            );
-
-        // Preserve the shoot point position achieved after the first rotation.
-        unitTargetPosition =
-            unitWorldPosition +
-            shootPointPositionAfterAligningWithTarget -
-            finalShootPointWorldPosition;
-    }
-
-    private Quaternion CalculateRotationToAlignShootPointWithTarget(
-        Vector3 unitWorldPosition,
-        Vector3 shootPointWorldPosition,
-        Vector3 targetShotWorldPosition,
-        Quaternion currentRotation
-    ) {
-        Vector3 shootDirection =
-            shootPointWorldPosition - unitWorldPosition;
-
-        Vector3 targetDirection =
-            targetShotWorldPosition - unitWorldPosition;
-
-        Quaternion rotationOffset =
-            MathUtils.CalculateRotationOffset(shootDirection, targetDirection);
-
-        return rotationOffset * currentRotation;
-    }
-
     protected override ActionSO GetActionSORef() {
         return GameReferences.GetGameReferencesSO().actionReferencesSO.shootActionSO;
     }
@@ -280,16 +211,13 @@ public class ShootAction : BaseAction {
         state = State.None;
         targetUnit = GridManager.Instance.GetUnitAtGridPosition(gridPosition);
 
-        Vector3 targetUnitDirection = targetUnit.GetWorldPosition() - unit.GetWorldPosition();
-        shootPosition = targetUnit.GetShotPositionTransform().position;
+        Vector3 shootDirection =
+            (targetUnit.GetWorldPosition() - unit.GetWorldPosition()).normalized;
 
-        CalculateUnitTransformToAlignWithTarget(
-            targetUnit,
-            out Quaternion unitTargetRotation,
-            out Vector3 unitTargetPosition
-        );
-        targetRotation = unitTargetRotation;
-        transform.position = unitTargetPosition;
+        shootPosition = targetUnit.GetShotPositionTransform().position;
+        targetRotation = Quaternion.LookRotation(shootDirection);
+
+        UnitAimPointHandler.Instance.SetPosition(shootPosition);
 
         isKilledAnyUnit = false;
         isRotatedToTarget = false;
@@ -315,23 +243,14 @@ public class ShootAction : BaseAction {
         }
 
         Vector3 unitWorldPosition = unit.GetWorldPosition();
-
-        CalculateUnitTransformToAlignWithTarget(
-            targetUnit,
-            out Quaternion targetRotation,
-            out Vector3 _
-        );
-        Vector3 shootPosition = unitWorldPosition + targetRotation *
-            (shootPointTransform.position - unitWorldPosition);
-
-        Vector3 targetPosition = targetUnit.GetShotPositionTransform().position;
-        Vector3 shootDirection = (targetPosition - shootPosition).normalized;
+        Vector3 shootDirection =
+            (targetUnit.GetWorldPosition() - unitWorldPosition).normalized;
 
         if (Physics.Raycast(
-            shootPosition,
+            unitWorldPosition,
             shootDirection,
             out RaycastHit hit,
-            Vector3.Distance(shootPosition, targetPosition),
+            maxShootDistance + SHOOT_DISTANCE_OFFSET_GUN_LENGTH,
             hitLayerMask
         )) {
             if (hit.collider.TryGetComponent(out IDamageable damageable)) {

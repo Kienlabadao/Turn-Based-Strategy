@@ -3,6 +3,7 @@ using UnityEngine;
 [RequireComponent(typeof(Animator))]
 public class UnitAnimator : MonoBehaviour {
     private const string IS_WALKING = "IsWalking";
+    private const string AIM = "Aim";
     private const string SHOOT = "Shoot";
     private const string RELOAD = "Reload";
     private const string SHOOT_SPEED_MULTIPLIER = "ShootSpeedMultiplier";
@@ -29,6 +30,7 @@ public class UnitAnimator : MonoBehaviour {
         if (unit.TryGetComponent<ShootAction>(out shootAction)) {
             shootAction.OnShootingStarted += ShootAction_OnShootingStarted;
             shootAction.OnReloadingStarted += ShootAction_OnReloadingStarted;
+            shootAction.OnAimingStarted += ShootAction_OnAimingStarted;
 
             shootAnimationClipLength = shootAnimationClip.length;
             reloadingAnimationClipLength = reloadingAnimationClip.length;
@@ -39,6 +41,7 @@ public class UnitAnimator : MonoBehaviour {
         if (moveAction != null) {
             moveAction.OnStartedMoving -= MoveAction_OnStartedMoving;
             moveAction.OnStoppedMoving -= MoveAction_OnStoppedMoving;
+            shootAction.OnAimingStarted -= ShootAction_OnAimingStarted;
         }
 
         if (shootAction != null) {
@@ -52,6 +55,10 @@ public class UnitAnimator : MonoBehaviour {
 
     private void MoveAction_OnStartedMoving(object sender, System.EventArgs e) {
         animator.SetBool(IS_WALKING, true);
+    }
+
+    private void ShootAction_OnAimingStarted(object sender, System.EventArgs e) {
+        animator.SetTrigger(AIM);
     }
 
     private void ShootAction_OnShootingStarted(
