@@ -62,7 +62,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4118854929993297135, guid: 21a0cee5fb576804ea908e4fe93f9def, type: 3}
       propertyPath: m_Name
-      value: Rifle
+      value: RifleModel
       objectReference: {fileID: 0}
     - target: {fileID: 4197051430849410502, guid: 21a0cee5fb576804ea908e4fe93f9def, type: 3}
       propertyPath: m_LocalPosition.x
@@ -78,7 +78,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4995769339184195538, guid: 21a0cee5fb576804ea908e4fe93f9def, type: 3}
       propertyPath: m_Name
-      value: TestAmmo
+      value: TestBulletCube
       objectReference: {fileID: 0}
     - target: {fileID: 4995769339184195538, guid: 21a0cee5fb576804ea908e4fe93f9def, type: 3}
       propertyPath: m_IsActive

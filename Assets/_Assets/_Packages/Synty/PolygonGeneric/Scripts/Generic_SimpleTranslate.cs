@@ -1,9 +1,6 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
-public class Generic_SimpleTranslate : MonoBehaviour
-{
+public class Generic_SimpleTranslate : MonoBehaviour {
     public bool moveX;
     public float moveXSpeed = 2f;
     public bool moveY;
@@ -11,20 +8,16 @@ public class Generic_SimpleTranslate : MonoBehaviour
     public bool moveZ;
     public float moveZSpeed = 2f;
 
-    void Update()
-    {
-        if (moveX == true)
-        {
-            transform.Translate(Vector3.left * Time.deltaTime * moveXSpeed);
+    void Update() {
+        if (moveX == true) {
+            transform.Translate(moveXSpeed * Time.deltaTime * Vector3.left);
         }
-        if (moveY == true)
-        {
-            transform.Translate(Vector3.up * Time.deltaTime * moveYSpeed);
+        if (moveY == true) {
+            transform.Translate(moveYSpeed * Time.deltaTime * Vector3.up);
         }
 
-        if (moveZ == true)
-        {
-            transform.Translate(Vector3.back * Time.deltaTime * moveZSpeed);
+        if (moveZ == true) {
+            transform.Translate(moveZSpeed * Time.deltaTime * Vector3.back);
         }
     }
 }

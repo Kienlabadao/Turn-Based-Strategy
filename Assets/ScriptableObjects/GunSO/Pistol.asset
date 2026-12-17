@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7a32e458d77d0d4e97d3bcab8af211f, type: 3}
+  m_Name: Pistol
+  m_EditorClassIdentifier: Assembly-CSharp::GunSO
+  gunType: 0
+  gunName: Pistol
+  modelPrefab: {fileID: 4042671600481080182, guid: 840c1b5179af8514796d7e93499056ba, type: 3}
+  spawnRotation: {x: 0, y: 0, z: 0}
+  modelPosition: {x: 0, y: 0, z: 0}
+  modelScale: {x: 1, y: 1, z: 1}
+  idlePositionOffset: {x: 0, y: 0, z: 0}
+  aimingPositionOffset: {x: 0, y: 0, z: 0}
+  shootConfigurationSO: {fileID: 11400000, guid: ff33f4ab5616fe74f97354030297b7a2, type: 2}
+  trailConfigurationSO: {fileID: 11400000, guid: a8bc03746cbf56640b19b3024f1de490, type: 2}

@@ -15,8 +15,7 @@ MonoBehaviour:
   gunType: 0
   gunName: Rifle
   modelPrefab: {fileID: 5678514849244208471, guid: 8f01cd01951afeb49b2f95a0ef9d38d5, type: 3}
-  baseDamage: 60
-  spawnRotation: {x: 359.62805, y: 358.00467, z: 359.35574}
+  spawnRotation: {x: 0, y: 0, z: 0}
   modelPosition: {x: 0, y: -0.1, z: 0.25}
   modelScale: {x: 0.8, y: 0.8, z: 0.8}
   idlePositionOffset: {x: 0.32, y: 0.06, z: 0.01}

@@ -78,7 +78,7 @@ public class UnitWorldUI : MonoBehaviour {
     }
 
     private void UpdateActionPointsText(int actionPoints) {
-        actionPointsText.text = $"{actionPoints}";
+        actionPointsText.SetText("{0}", actionPoints);
     }
 
     private void UpdateActionPointsVisibility(bool show) {

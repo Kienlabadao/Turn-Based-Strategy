@@ -27,7 +27,7 @@ public class SyntyPackageHelper {
     }
 
     private static SyntyPackageHelperConfig[] LoadSyntyPackageHelperConfigs() {
-        List<SyntyPackageHelperConfig> configs = new List<SyntyPackageHelperConfig>();
+        List<SyntyPackageHelperConfig> configs = new();
         string[] assetGuids = AssetDatabase.FindAssets("t:SyntyPackageHelperConfig");
 
         foreach (string guid in assetGuids) {
@@ -54,7 +54,7 @@ public class SyntyPackageHelper {
         ProcessConfigs(LoadSyntyPackageHelperConfigs(), true);
     }
 
-    static List<string> packagesToInstall = new List<string>();
+    static readonly List<string> packagesToInstall = new();
     static int requiredPackageCount = 0;
     public static void ProcessConfigs(SyntyPackageHelperConfig[] configs, bool forceInstall = false) {
         if (Request != null) {

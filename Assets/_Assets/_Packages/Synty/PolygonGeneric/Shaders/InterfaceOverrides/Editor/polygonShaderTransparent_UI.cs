@@ -1,58 +1,46 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-public class polygonShaderTransparent_UI : ShaderGUI
-{
+public class PolygonShaderTransparent_UI : ShaderGUI {
     #region TabProperties
     private int selectedTab = 0;
-    private string[] tabNames = { "Base", "Overlay", "Snow"};
+    private readonly string[] tabNames = { "Base", "Overlay", "Snow" };
 
     private bool showSurfaceType = false;
     private bool checkedRenderPipe = false;
     private int renderPipeType = 0;
 
 
-    void CheckRenderPipeline()
-    {
-        #if UNITY_2022_2_OR_NEWER
+    void CheckRenderPipeline() {
+#if UNITY_2022_2_OR_NEWER
         var pipelineAsset = GraphicsSettings.defaultRenderPipeline;
-        #else
+#else
         var pipelineAsset = GraphicsSettings.renderPipelineAsset;
-        #endif
+#endif
 
-        if (pipelineAsset == null)
-        {
+        if (pipelineAsset == null) {
             Debug.Log("Using Built-In Render Pipeline (BIRP)");
             renderPipeType = 0;
-        }
-        else if (pipelineAsset.GetType().Name.Contains("UniversalRenderPipelineAsset"))
-        {
+        } else if (pipelineAsset.GetType().Name.Contains("UniversalRenderPipelineAsset")) {
             Debug.Log("Using Universal Render Pipeline (URP)");
             renderPipeType = 1;
-        }
-        else if (pipelineAsset.GetType().Name.Contains("HDRenderPipelineAsset"))
-        {
+        } else if (pipelineAsset.GetType().Name.Contains("HDRenderPipelineAsset")) {
             Debug.Log("Using High Definition Render Pipeline (HDRP)");
             renderPipeType = 1;
-        }
-        else
-        {
+        } else {
             Debug.Log("Using custom render pipeline, falling back to BIRP settings");
             renderPipeType = 0;
         }
         checkedRenderPipe = true;
     }
     //Build Surface Type options URP
-    public void SurfaceOptionsBIRP(MaterialEditor materialEditor)
-    {
-        GUIStyle backdropStyle = makeBackdrop();
+    public void SurfaceOptionsBIRP(MaterialEditor materialEditor) {
+        GUIStyle backdropStyle = MakeBackdrop();
 
         Material material = materialEditor.target as Material;
-        if (material != null)
-        {
+        if (material != null) {
             EditorGUILayout.LabelField("Surface Options", EditorStyles.boldLabel);
 
             EditorGUILayout.BeginVertical(backdropStyle);
@@ -64,16 +52,14 @@ public class polygonShaderTransparent_UI : ShaderGUI
             material.SetFloat("_BUILTIN_Surface", surfaceType);
 
             // Transparent
-            if (surfaceType == 1)
-            {
+            if (surfaceType == 1) {
                 material.SetFloat("_BUILTIN_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
                 material.SetFloat("_BUILTIN_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
                 material.SetFloat("_BUILTIN_ZWrite", 0);
                 material.EnableKeyword("_ALPHABLEND_ON");
                 material.EnableKeyword("_ZWRITE_ON");
-            }
-            else // Opaque
-            {
+            } else // Opaque
+              {
                 material.SetFloat("_BUILTIN_SrcBlend", (float)UnityEngine.Rendering.BlendMode.One);
                 material.SetFloat("_BUILTIN_DstBlend", (float)UnityEngine.Rendering.BlendMode.Zero);
                 material.SetFloat("_BUILTIN_ZWrite", 1);
@@ -91,12 +77,9 @@ public class polygonShaderTransparent_UI : ShaderGUI
             alphaClip = EditorGUILayout.Toggle("Alpha Clipping", alphaClip);
             material.SetFloat("_BUILTIN_AlphaClip", alphaClip ? 1 : 0);
 
-            if (alphaClip)
-            {
+            if (alphaClip) {
                 material.EnableKeyword("_ALPHATEST_ON");
-            }
-            else
-            {
+            } else {
                 material.DisableKeyword("_ALPHATEST_ON");
             }
 
@@ -110,13 +93,11 @@ public class polygonShaderTransparent_UI : ShaderGUI
     }
 
     //Build Surface Type options URP
-    public void SurfaceOptionsURP(MaterialEditor materialEditor)
-    {
-        GUIStyle backdropStyle = makeBackdrop();
+    public void SurfaceOptionsURP(MaterialEditor materialEditor) {
+        GUIStyle backdropStyle = MakeBackdrop();
 
         Material material = materialEditor.target as Material;
-        if (material != null)
-        {
+        if (material != null) {
             EditorGUILayout.LabelField("Surface Options", EditorStyles.boldLabel);
 
             EditorGUILayout.BeginVertical(backdropStyle);
@@ -128,16 +109,14 @@ public class polygonShaderTransparent_UI : ShaderGUI
             material.SetFloat("_Surface", surfaceType);
 
             // Transparent
-            if (surfaceType == 1)
-            {
+            if (surfaceType == 1) {
                 material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
                 material.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
                 material.SetFloat("_ZWrite", 0);
                 material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
                 material.EnableKeyword("_ZWRITE_ON");
-            }
-            else // Opaque
-            {
+            } else // Opaque
+              {
                 material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.One);
                 material.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.Zero);
                 material.SetFloat("_ZWrite", 1);
@@ -155,13 +134,10 @@ public class polygonShaderTransparent_UI : ShaderGUI
             alphaClip = EditorGUILayout.Toggle("Alpha Clipping", alphaClip);
             material.SetFloat("_AlphaClip", alphaClip ? 1 : 0);
             material.SetFloat("_AlphaToMask", alphaClip ? 1 : 0);
-            if (alphaClip)
-            {
+            if (alphaClip) {
                 material.EnableKeyword("_ALPHATEST_ON");
                 material.EnableKeyword("_ALPHABLEND_ON");
-            }
-            else
-            {
+            } else {
                 material.DisableKeyword("_ALPHATEST_ON");
                 material.DisableKeyword("_ALPHABLEND_ON");
             }
@@ -177,18 +153,15 @@ public class polygonShaderTransparent_UI : ShaderGUI
     }
 
     //used to setup the tabs and what settings to call
-    public override void OnGUI(MaterialEditor materialEditor, MaterialProperty[] properties)
-    {
+    public override void OnGUI(MaterialEditor materialEditor, MaterialProperty[] properties) {
         #region Surface Type Properties
         //Set Default RenderType's
-        if (!checkedRenderPipe)
-        {
+        if (!checkedRenderPipe) {
             Material material = materialEditor.target as Material;
             CheckRenderPipeline();
 
             //Set BIRP
-            if (renderPipeType == 0)
-            {
+            if (renderPipeType == 0) {
                 //Make transparent
                 material.SetFloat("_BUILTIN_Surface", 1);
                 material.SetFloat("_BUILTIN_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
@@ -204,8 +177,7 @@ public class polygonShaderTransparent_UI : ShaderGUI
                 material.SetFloat("_BUILTIN_CullMode", 2);
             }
             //Set URP
-            else if (renderPipeType == 1)
-            {
+            else if (renderPipeType == 1) {
                 //Make transparent
                 material.SetFloat("_Surface", 1);
                 material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
@@ -226,16 +198,13 @@ public class polygonShaderTransparent_UI : ShaderGUI
 
         //Manual Options
         showSurfaceType = EditorGUILayout.Foldout(showSurfaceType, "Material Override properties");
-        if (showSurfaceType)
-        {
+        if (showSurfaceType) {
             //Set BIRP
-            if (renderPipeType == 0)
-            {
+            if (renderPipeType == 0) {
                 SurfaceOptionsBIRP(materialEditor);
             }
             //Set URP
-            else if (renderPipeType == 1)
-            {
+            else if (renderPipeType == 1) {
                 SurfaceOptionsURP(materialEditor);
             }
 
@@ -246,8 +215,7 @@ public class polygonShaderTransparent_UI : ShaderGUI
 
         GUILayout.Space(10);
 
-        switch (selectedTab)
-        {
+        switch (selectedTab) {
             case 0:
                 DrawBaseSettings(materialEditor, properties);
                 break;
@@ -262,8 +230,7 @@ public class polygonShaderTransparent_UI : ShaderGUI
     #endregion
 
     #region Vector Gui Custom Properties
-    Dictionary<string, string> vecGuiProperties = new Dictionary<string, string>
-        {
+    readonly Dictionary<string, string> vecGuiProperties = new() {
             { "_UVPan", "Vector2" },
             { "_Base_Tiling", "Vector2" },
             { "_Base_Offset", "Vector2" },
@@ -283,11 +250,11 @@ public class polygonShaderTransparent_UI : ShaderGUI
     #endregion
 
     #region Gui Backdrops
-    private static GUIStyle makeBackdrop()
-    {
-        GUIStyle backdropStyle = new GUIStyle(GUI.skin.box);
-        backdropStyle.padding = new RectOffset(10, 10, 10, 10);
-        backdropStyle.margin = new RectOffset(5, 5, 5, 5);
+    private static GUIStyle MakeBackdrop() {
+        GUIStyle backdropStyle = new(GUI.skin.box) {
+            padding = new RectOffset(10, 10, 10, 10),
+            margin = new RectOffset(5, 5, 5, 5)
+        };
         return backdropStyle;
     }
     #endregion
@@ -299,14 +266,12 @@ public class polygonShaderTransparent_UI : ShaderGUI
     bool showBaseEmissions = true;
     bool showBaseAlpha = true;
     bool showBaseAO = true;
-    bool isTriplanarBaseEnabled = false;
-    bool isTriplanarEmissionEnabled = false;
-    private void DrawBaseSettings(MaterialEditor materialEditor, MaterialProperty[] properties)
-    {
-        GUIStyle backdropStyle = makeBackdrop();
+    readonly bool isTriplanarBaseEnabled = false;
+    readonly bool isTriplanarEmissionEnabled = false;
+    private void DrawBaseSettings(MaterialEditor materialEditor, MaterialProperty[] properties) {
+        GUIStyle backdropStyle = MakeBackdrop();
 
-        if (isTriplanarBaseEnabled)
-        {
+        if (isTriplanarBaseEnabled) {
             EditorGUILayout.LabelField(">>> Triplanar enabled, Some Base Parameters Ignored. <<<", EditorStyles.boldLabel);
             EditorGUILayout.Separator();
         }
@@ -326,7 +291,7 @@ public class polygonShaderTransparent_UI : ShaderGUI
         };
 
         EditorGUILayout.Separator();
-        setProperties(materialEditor, properties, shaderProperties, vecGuiProperties);
+        SetProperties(materialEditor, properties, shaderProperties, vecGuiProperties);
         EditorGUILayout.EndVertical();
 
 
@@ -336,11 +301,9 @@ public class polygonShaderTransparent_UI : ShaderGUI
         EditorGUILayout.BeginVertical(backdropStyle);
         MaterialProperty materialPropBaseTex = FindProperty("_Enable_Base_Texture", properties);
         materialEditor.ShaderProperty(materialPropBaseTex, "Enable Base Textures");
-        if (materialPropBaseTex.floatValue == 1)
-        {
+        if (materialPropBaseTex.floatValue == 1) {
             showBaseTextures = EditorGUILayout.Foldout(showBaseTextures, "Base Textures");
-            if (showBaseTextures)
-            {
+            if (showBaseTextures) {
                 // Base Texture Parameters
                 shaderProperties = new[]
                 {
@@ -349,7 +312,7 @@ public class polygonShaderTransparent_UI : ShaderGUI
                     "_Base_Offset"
                 };
 
-                setProperties(materialEditor, properties, shaderProperties, vecGuiProperties);
+                SetProperties(materialEditor, properties, shaderProperties, vecGuiProperties);
             }
         }
         EditorGUILayout.EndVertical();
@@ -362,11 +325,9 @@ public class polygonShaderTransparent_UI : ShaderGUI
         MaterialProperty materialPropNormalTex = FindProperty("_Enable_Normal_Texture", properties);
         materialEditor.ShaderProperty(materialPropNormalTex, "Enable Normal Texture");
 
-        if (materialPropNormalTex.floatValue == 1)
-        {
+        if (materialPropNormalTex.floatValue == 1) {
             showBaseNormals = EditorGUILayout.Foldout(showBaseNormals, "Base Normal Textures");
-            if (showBaseNormals)
-            {
+            if (showBaseNormals) {
 
 
 
@@ -380,7 +341,7 @@ public class polygonShaderTransparent_UI : ShaderGUI
 
                 };
 
-                setProperties(materialEditor, properties, shaderProperties, vecGuiProperties);
+                SetProperties(materialEditor, properties, shaderProperties, vecGuiProperties);
             }
         }
         EditorGUILayout.EndVertical();
@@ -392,16 +353,13 @@ public class polygonShaderTransparent_UI : ShaderGUI
         EditorGUILayout.BeginVertical(backdropStyle);
         MaterialProperty materialPropEmissionTex = FindProperty("_Enable_Emission_Texture", properties);
         materialEditor.ShaderProperty(materialPropEmissionTex, "Enable Emission Texture");
-        if (materialPropEmissionTex.floatValue == 1)
-        {
+        if (materialPropEmissionTex.floatValue == 1) {
             showBaseEmissions = EditorGUILayout.Foldout(showBaseEmissions, "Base Emission Textures");
-            if (isTriplanarEmissionEnabled)
-            {
+            if (isTriplanarEmissionEnabled) {
                 EditorGUILayout.LabelField(">>> Emission Triplanar Enabled, Section Overriden <<<", EditorStyles.boldLabel);
                 EditorGUILayout.Separator();
             }
-            if (showBaseEmissions)
-            {
+            if (showBaseEmissions) {
                 // Emission Texture Parameters
                 shaderProperties = new[]
                 {
@@ -411,7 +369,7 @@ public class polygonShaderTransparent_UI : ShaderGUI
                     "_Emission_Color_Tint"
                 };
 
-                setProperties(materialEditor, properties, shaderProperties, vecGuiProperties);
+                SetProperties(materialEditor, properties, shaderProperties, vecGuiProperties);
             }
         }
         EditorGUILayout.EndVertical();
@@ -422,11 +380,9 @@ public class polygonShaderTransparent_UI : ShaderGUI
         EditorGUILayout.BeginVertical(backdropStyle);
         MaterialProperty materialAlphaTex = FindProperty("_Enable_Transparency", properties);
         materialEditor.ShaderProperty(materialAlphaTex, "Enable Transparency");
-        if (materialAlphaTex.floatValue == 1)
-        {
+        if (materialAlphaTex.floatValue == 1) {
             showBaseAlpha = EditorGUILayout.Foldout(showBaseAlpha, "Base Transparency");
-            if (showBaseAlpha)
-            {
+            if (showBaseAlpha) {
                 // Emission Texture Parameters
                 shaderProperties = new[]
                 {
@@ -437,7 +393,7 @@ public class polygonShaderTransparent_UI : ShaderGUI
                     "_Alpha_Clip_Threshold"
                 };
 
-                setProperties(materialEditor, properties, shaderProperties, vecGuiProperties);
+                SetProperties(materialEditor, properties, shaderProperties, vecGuiProperties);
             }
         }
         EditorGUILayout.EndVertical();
@@ -449,11 +405,9 @@ public class polygonShaderTransparent_UI : ShaderGUI
 
         MaterialProperty materialPropBaseAO = FindProperty("_Enable_Ambient_Occlusion", properties);
         materialEditor.ShaderProperty(materialPropBaseAO, "Enable Ambient Occlusion");
-        if (materialPropBaseAO.floatValue == 1)
-        {
+        if (materialPropBaseAO.floatValue == 1) {
             showBaseAO = EditorGUILayout.Foldout(showBaseAO, "Ambient Occlusion");
-            if (showBaseAO)
-            {
+            if (showBaseAO) {
                 // Base Texture Parameters
                 shaderProperties = new[]
                 {
@@ -464,7 +418,7 @@ public class polygonShaderTransparent_UI : ShaderGUI
                     "_Generate_From_Base_Normals"
                 };
 
-                setProperties(materialEditor, properties, shaderProperties, vecGuiProperties);
+                SetProperties(materialEditor, properties, shaderProperties, vecGuiProperties);
             }
         }
         EditorGUILayout.EndVertical();
@@ -476,16 +430,14 @@ public class polygonShaderTransparent_UI : ShaderGUI
 
     //Tab 2
     #region OverlayProperties
-    private void DrawOverlaySettings(MaterialEditor materialEditor, MaterialProperty[] properties)
-    {
-        GUIStyle backdropStyleOverlay = makeBackdrop();
+    private void DrawOverlaySettings(MaterialEditor materialEditor, MaterialProperty[] properties) {
+        GUIStyle backdropStyleOverlay = MakeBackdrop();
         GUILayout.Label("Overlay Texture Properties", EditorStyles.boldLabel);
         EditorGUILayout.BeginVertical(backdropStyleOverlay);
 
         MaterialProperty materialPropOverlayTex = FindProperty("_Enable_Overlay_Texture", properties);
         materialEditor.ShaderProperty(materialPropOverlayTex, "Enable Overlay Texture");
-        if (materialPropOverlayTex.floatValue == 1)
-        {
+        if (materialPropOverlayTex.floatValue == 1) {
             string[] shaderProperties =
             {
                 "_Overlay_Texture",
@@ -495,7 +447,7 @@ public class polygonShaderTransparent_UI : ShaderGUI
                 "_Overlay_Intensity"
             };
 
-            setProperties(materialEditor, properties, shaderProperties, vecGuiProperties);
+            SetProperties(materialEditor, properties, shaderProperties, vecGuiProperties);
         }
         EditorGUILayout.EndVertical();
     }
@@ -503,16 +455,14 @@ public class polygonShaderTransparent_UI : ShaderGUI
 
     //Tab 3
     #region SnowProperties
-    private void DrawSnowSettings(MaterialEditor materialEditor, MaterialProperty[] properties)
-    {
-        GUIStyle backdropStyleSnow = makeBackdrop();
+    private void DrawSnowSettings(MaterialEditor materialEditor, MaterialProperty[] properties) {
+        GUIStyle backdropStyleSnow = MakeBackdrop();
         GUILayout.Label("Snow Properties", EditorStyles.boldLabel);
         EditorGUILayout.BeginVertical(backdropStyleSnow);
         MaterialProperty materialPropSnow = FindProperty("_Enable_Snow", properties);
         materialEditor.ShaderProperty(materialPropSnow, "Enable Snow");
 
-        if (materialPropSnow.floatValue == 1)
-        {
+        if (materialPropSnow.floatValue == 1) {
             string[] shaderProperties =
             {
                 "_Snow_Use_World_Up",
@@ -523,7 +473,7 @@ public class polygonShaderTransparent_UI : ShaderGUI
                 "_Snow_Transition"
             };
 
-            setProperties(materialEditor, properties, shaderProperties, vecGuiProperties);
+            SetProperties(materialEditor, properties, shaderProperties, vecGuiProperties);
         }
         EditorGUILayout.EndVertical();
     }
@@ -532,32 +482,24 @@ public class polygonShaderTransparent_UI : ShaderGUI
 
     #region Create Properties
     //Gathers list of properties to sort and display in inspector
-    private static void setProperties(MaterialEditor materialEditor, MaterialProperty[] properties, string[] shaderProperties, Dictionary<string, string> vecGuiProperties)
-    {
-        foreach (string property in shaderProperties)
-        {
+    private static void SetProperties(MaterialEditor materialEditor, MaterialProperty[] properties, string[] shaderProperties, Dictionary<string, string> vecGuiProperties) {
+        foreach (string property in shaderProperties) {
             MaterialProperty propertyReference = FindProperty(property, properties);
 
-            if (vecGuiProperties.ContainsKey(property))
-            {
+            if (vecGuiProperties.ContainsKey(property)) {
                 string type = vecGuiProperties[property];
 
-                if (type == "Vector2")
-                {
-                    Vector2 vec2Value = new Vector2(propertyReference.vectorValue.x, propertyReference.vectorValue.y);
+                if (type == "Vector2") {
+                    Vector2 vec2Value = new(propertyReference.vectorValue.x, propertyReference.vectorValue.y);
                     vec2Value = EditorGUILayout.Vector2Field(propertyReference.displayName, vec2Value);
                     propertyReference.vectorValue = new Vector4(vec2Value.x, vec2Value.y, 0, 0);
-                }
-                else if (type == "Vector3")
-                {
-                    Vector3 vec3Value = new Vector3(propertyReference.vectorValue.x, propertyReference.vectorValue.y, propertyReference.vectorValue.z);
+                } else if (type == "Vector3") {
+                    Vector3 vec3Value = new(propertyReference.vectorValue.x, propertyReference.vectorValue.y, propertyReference.vectorValue.z);
                     vec3Value = EditorGUILayout.Vector3Field(propertyReference.displayName, vec3Value);
                     propertyReference.vectorValue = new Vector4(vec3Value.x, vec3Value.y, vec3Value.z, 0);
                 }
 
-            }
-            else
-            {
+            } else {
                 materialEditor.ShaderProperty(propertyReference, propertyReference.displayName);
             }
 

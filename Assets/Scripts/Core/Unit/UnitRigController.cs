@@ -82,6 +82,7 @@ public class UnitRigController : MonoBehaviour {
     }
 
     private void ShootAction_OnReloadingEnded(object sender, System.EventArgs e) {
+        transitionTimer = aimTransitionDuration;
         isTransitionAwayFromAimingRig = true;
     }
 

@@ -42,7 +42,7 @@ public class TurnUI : MonoBehaviour {
     }
 
     private void UpdateVisual(int turnNumber, bool isPlayerTurn) {
-        roundNumberText.text = $"ROUND {turnNumber}";
+        roundNumberText.SetText("ROUND {0}", turnNumber);
 
         if (isPlayerTurn) {
             endTurnButton.gameObject.SetActive(true);

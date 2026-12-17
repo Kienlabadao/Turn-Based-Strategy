@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShootConfigurationSO
   hitLayerMask:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 384
   fireRate: 0.3
   spread: {x: 0, y: 0, z: 0}
   maxRangeInGrid: 4
   bulletSpeed: 200
+  baseDamage: 60
