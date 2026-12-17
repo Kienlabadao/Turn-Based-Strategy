@@ -1,7 +1,9 @@
 using System;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
-public class TurnManager : MonoBehaviour {
+[AutoStaticsCleanup]
+public partial class TurnManager : MonoBehaviour {
     public static TurnManager Instance { get; private set; }
 
     public event EventHandler<OnTurnEndedEventArgs> OnTurnEnded;

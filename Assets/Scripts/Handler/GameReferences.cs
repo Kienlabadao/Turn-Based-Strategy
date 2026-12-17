@@ -1,4 +1,7 @@
-public static class GameReferences {
+using Unity.Scripting.LifecycleManagement;
+
+[AutoStaticsCleanup]
+public static partial class GameReferences {
     private static GameReferencesSO gameReferencesSO;
 
     public static void Initialize(GameReferencesSO gameReferencesSO) {

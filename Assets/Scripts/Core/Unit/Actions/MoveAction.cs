@@ -43,13 +43,15 @@ public class MoveAction : BaseAction {
         }
 
         // Handle rotation
-        Quaternion targetRotation = Quaternion.LookRotation(moveDirection);
+        if (moveDirection != Vector3.zero) {
+            Quaternion targetRotation = Quaternion.LookRotation(moveDirection);
 
-        transform.rotation = Quaternion.RotateTowards(
-            transform.rotation,
-            targetRotation,
-            rotateSpeed * Time.deltaTime
-        );
+            transform.rotation = Quaternion.Slerp(
+                transform.rotation,
+                targetRotation,
+                rotateSpeed * Time.deltaTime
+            );
+        }
 
         // Checking if movement finished
         if (Vector3.Distance(targetPosition, transform.position) <= STOPPING_DISTANCE) {

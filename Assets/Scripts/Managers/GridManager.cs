@@ -1,6 +1,8 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
-public class GridManager : MonoBehaviour {
+[AutoStaticsCleanup]
+public partial class GridManager : MonoBehaviour {
     public static GridManager Instance { get; private set; }
 
     [SerializeField] private GameGridObject gameGridObjectPrefab;

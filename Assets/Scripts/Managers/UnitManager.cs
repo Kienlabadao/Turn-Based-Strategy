@@ -1,7 +1,9 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
-public class UnitManager : MonoBehaviour {
+[AutoStaticsCleanup]
+public partial class UnitManager : MonoBehaviour {
     public static UnitManager Instance { get; private set; }
 
     private readonly List<Unit> unitList = new();

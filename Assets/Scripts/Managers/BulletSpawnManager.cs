@@ -1,6 +1,8 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
-public class BulletSpawnManager : MonoBehaviour {
+[AutoStaticsCleanup]
+public partial class BulletSpawnManager : MonoBehaviour {
     public static BulletSpawnManager Instance { get; private set; }
 
     private const int BULLET_POOL_INITIAL_SIZE = 10;

@@ -1,9 +1,11 @@
 using System;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
-public class UnitActionManager : MonoBehaviour {
+[AutoStaticsCleanup]
+public partial class UnitActionManager : MonoBehaviour {
     public static UnitActionManager Instance { get; private set; }
 
     public event EventHandler<OnSelectedUnitChangedEventArgs> OnSelectedUnitChanged;

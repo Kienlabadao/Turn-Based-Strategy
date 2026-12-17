@@ -1,11 +1,13 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
+[AutoStaticsCleanup]
 [RequireComponent(typeof(RectTransform))]
 [RequireComponent(typeof(LayoutGroup))]
 [RequireComponent(typeof(ContentSizeFitter))]
-public class TooltipUI : MonoBehaviour {
+public partial class TooltipUI : MonoBehaviour {
     public static TooltipUI Instance { get; private set; }
 
     [SerializeField] private RectTransform canvasRectTransform;

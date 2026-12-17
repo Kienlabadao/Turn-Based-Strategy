@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
+[AutoStaticsCleanup]
 [RequireComponent(typeof(Unit))]
-public abstract class BaseAction : MonoBehaviour {
+public abstract partial class BaseAction : MonoBehaviour {
     public static event EventHandler<OnAnyActionStartedEventArgs> OnAnyActionStarted;
     public class OnAnyActionStartedEventArgs : EventArgs {
         public Unit unit;

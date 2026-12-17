@@ -1,7 +1,9 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class PointerHandler : MonoBehaviour {
+[AutoStaticsCleanup]
+public partial class PointerHandler : MonoBehaviour {
     public static PointerHandler Instance { get; private set; }
 
     [SerializeField] private LayerMask floorLayerMask;

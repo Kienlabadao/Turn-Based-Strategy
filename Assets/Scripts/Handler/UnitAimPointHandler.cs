@@ -1,6 +1,8 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
-public class UnitAimPointHandler : MonoBehaviour {
+[AutoStaticsCleanup]
+public partial class UnitAimPointHandler : MonoBehaviour {
     public static UnitAimPointHandler Instance { get; private set; }
 
     private void Awake() {

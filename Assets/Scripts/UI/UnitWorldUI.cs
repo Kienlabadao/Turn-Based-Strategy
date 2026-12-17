@@ -13,6 +13,7 @@ public class UnitWorldUI : MonoBehaviour {
 
         unit.OnActionPointsChanged += Unit_OnActionPointsChanged;
         BaseAction.OnAnyActionStarted += BaseAction_OnAnyActionStarted;
+        BaseAction.OnAnyActionCompleted += BaseAction_OnAnyActionCompleted;
         healthSystem.OnDamaged += HealthSystem_OnDamaged;
         healthSystem.OnHealed += HealthSystem_OnHealed;
         healthSystem.OnReset += HealthSystem_OnReset;
@@ -30,6 +31,7 @@ public class UnitWorldUI : MonoBehaviour {
     private void OnDestroy() {
         TurnManager.Instance.OnTurnEnded -= TurnManager_OnTurnEnded;
         BaseAction.OnAnyActionStarted -= BaseAction_OnAnyActionStarted;
+        BaseAction.OnAnyActionCompleted -= BaseAction_OnAnyActionCompleted;
         unit.OnActionPointsChanged -= Unit_OnActionPointsChanged;
         healthSystem.OnDamaged -= HealthSystem_OnDamaged;
         healthSystem.OnHealed -= HealthSystem_OnHealed;
@@ -60,6 +62,13 @@ public class UnitWorldUI : MonoBehaviour {
         }
     }
 
+    private void BaseAction_OnAnyActionCompleted(
+        object sender,
+        BaseAction.OnAnyActionCompletedEventArgs e
+    ) {
+        Show();
+    }
+
     private void TurnManager_OnTurnEnded(object sender, TurnManager.OnTurnEndedEventArgs e) {
         UpdateActionPointsVisibility(e.isPlayerTurn != unit.IsEnemy());
     }
@@ -78,7 +87,7 @@ public class UnitWorldUI : MonoBehaviour {
 
     private void Show() {
         healthBarUI.UpdateBarVisibility();
-        UpdateActionPointsVisibility(true);
+        UpdateActionPointsVisibility(unit.IsEnemy() != TurnManager.Instance.IsPlayerTurn());
     }
 
     private void Hide() {

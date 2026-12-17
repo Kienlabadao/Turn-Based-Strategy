@@ -1,7 +1,9 @@
 using System.Collections;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
-public class CoroutineRunner : MonoBehaviour {
+[AutoStaticsCleanup]
+public partial class CoroutineRunner : MonoBehaviour {
     public static CoroutineRunner Instance { get; private set; }
 
     private void Awake() {

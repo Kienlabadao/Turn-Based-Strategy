@@ -36,6 +36,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 7d22fc6b9a431b043a917fb89a80bcfc, type: 2}
+    - target: {fileID: 962300986228654027, guid: 8d1730986e47df84a92b319eb503a25d, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 7d22fc6b9a431b043a917fb89a80bcfc, type: 2}
     - target: {fileID: 1314524586578027116, guid: 8d1730986e47df84a92b319eb503a25d, type: 3}
       propertyPath: isEnemy
       value: 1

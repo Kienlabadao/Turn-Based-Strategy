@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
+[AutoStaticsCleanup]
 [RequireComponent(typeof(HealthSystem))]
-public class Unit : MonoBehaviour, IHasHealth, IDamageable, IHealable {
+public partial class Unit : MonoBehaviour, IHasHealth, IDamageable, IHealable {
     [SerializeField] private GunSO gunSO;
     [SerializeField] private Transform weaponHolderTransform;
     [SerializeField] private Transform shotPositionTransform;

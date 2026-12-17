@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
-public class PathfindingManager : MonoBehaviour {
+[AutoStaticsCleanup]
+public partial class PathfindingManager : MonoBehaviour {
     public static PathfindingManager Instance { get; private set; }
 
     private const float RAYCAST_OFFSET_DISTANCE = .5f;

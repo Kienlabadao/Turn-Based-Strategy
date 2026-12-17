@@ -32,7 +32,7 @@ public class ActionCameraHandler : MonoBehaviour {
         BaseAction.OnAnyActionStartedEventArgs e
     ) {
         switch (sender) {
-            case ShootAction shootAction:
+            case ShootAction _:
                 ShowActionCinemachineCamera(e.unit.GetFirstPersonShootingCameraViewPositionTransform());
 
                 break;

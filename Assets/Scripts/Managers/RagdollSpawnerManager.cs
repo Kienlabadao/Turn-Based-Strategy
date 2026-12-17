@@ -1,6 +1,8 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
-public class RagdollSpawnerManager : MonoBehaviour {
+[AutoStaticsCleanup]
+public partial class RagdollSpawnerManager : MonoBehaviour {
     public static RagdollSpawnerManager Instance { get; private set; }
 
     private void Awake() {
