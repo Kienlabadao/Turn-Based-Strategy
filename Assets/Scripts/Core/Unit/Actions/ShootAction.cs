@@ -9,8 +9,7 @@ public class ShootAction : BaseAction {
     public enum State {
         None,
         Aiming,
-        Shooting,
-        Reloading
+        Shooting
     }
 
     public event EventHandler<OnAimingStartedEventArgs> OnAimingStarted;
@@ -21,17 +20,12 @@ public class ShootAction : BaseAction {
     public class OnShootingStartedEventArgs : EventArgs {
         public float recoilDuration;
     }
-    public event EventHandler<OnReloadingStartedEventArgs> OnReloadingStarted;
-    public class OnReloadingStartedEventArgs : EventArgs {
-        public float reloadingDuration;
-    }
-    public event EventHandler OnReloadingEnded;
+    public event EventHandler OnShootingEnded;
 
     [SerializeField] private LayerMask hitLayerMask;
     [SerializeField] private float rotateSpeed = 540f;
     [SerializeField] private int shotAmount = 5;
     [SerializeField] private float aimingTransitionStateTime = .5f;
-    [SerializeField] private float reloadingStateTime = 3f;
     [SerializeField] private int colliderBufferSize = 50;
 
     private Collider[] colliderArray;
@@ -49,6 +43,10 @@ public class ShootAction : BaseAction {
         base.Awake();
 
         colliderArray = new Collider[colliderBufferSize];
+    }
+
+    private void Start() {
+        SetGun(unit.GetCurrentGun());
     }
 
     private void Update() {
@@ -84,14 +82,6 @@ public class ShootAction : BaseAction {
                 HandleShooting();
 
                 break;
-            case State.Reloading:
-                stateTimer -= Time.deltaTime;
-
-                if (stateTimer <= 0f) {
-                    ChangeState(State.None);
-                }
-
-                break;
             default:
                 throw new NotImplementedException($"State {state} not implemented!");
         }
@@ -102,7 +92,7 @@ public class ShootAction : BaseAction {
             remainingShots--;
 
             if (remainingShots <= 0) {
-                ChangeState(State.Reloading);
+                ChangeState(State.None);
             }
         }
 
@@ -135,8 +125,8 @@ public class ShootAction : BaseAction {
 
     private void ChangeState(State state) {
         switch (this.state) {
-            case State.Reloading:
-                OnReloadingEnded?.Invoke(this, EventArgs.Empty);
+            case State.Shooting:
+                OnShootingEnded?.Invoke(this, EventArgs.Empty);
 
                 break;
         }
@@ -158,15 +148,7 @@ public class ShootAction : BaseAction {
                 remainingShots = shotAmount;
 
                 OnShootingStarted?.Invoke(this, new OnShootingStartedEventArgs {
-                    recoilDuration = gun.GetGunSO().shootConfigurationSO.fireRate
-                });
-
-                break;
-            case State.Reloading:
-                stateTimer = reloadingStateTime;
-
-                OnReloadingStarted?.Invoke(this, new OnReloadingStartedEventArgs {
-                    reloadingDuration = reloadingStateTime
+                    recoilDuration = gun.GetGunSO().shootConfigSO.fireRate
                 });
 
                 break;

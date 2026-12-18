@@ -12,6 +12,8 @@ public class GunSO : ScriptableObject {
     public Vector3 idlePositionOffset = new(0f, 0f, 0f);
     public Vector3 aimingPositionOffset = new(0f, 0f, 0f);
 
-    public ShootConfigurationSO shootConfigurationSO;
-    public TrailConfigurationSO trailConfigurationSO;
+    public AmmoConfigSO ammoConfigSO;
+    public DamageConfigSO damageConfigSO;
+    public ShootConfigSO shootConfigSO;
+    public TrailConfigSO trailConfigSO;
 }

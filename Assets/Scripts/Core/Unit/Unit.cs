@@ -28,13 +28,9 @@ public partial class Unit : MonoBehaviour, IHasHealth, IDamageable, IHealable {
     public class OnActionPointsChangedEventArgs : EventArgs {
         public int actionPoints;
     }
-    public event EventHandler OnDamaged;
+    public event EventHandler<IDamageable.OnDamagedEventArgs> OnDamaged;
+    public event EventHandler<IDamageable.OnDeadEventArgs> OnDead;
     public event EventHandler OnHealed;
-    public event EventHandler<OnDeadEventArgs> OnDead;
-    public class OnDeadEventArgs : EventArgs {
-        public Vector3? hitPosition;
-        public Vector3? hitDirection;
-    }
     public event EventHandler<OnGunChangedEventArgs> OnGunChanged;
     public class OnGunChangedEventArgs : EventArgs {
         public GunSO gunSO;
@@ -69,18 +65,25 @@ public partial class Unit : MonoBehaviour, IHasHealth, IDamageable, IHealable {
             weaponHolderTransform,
             GridManager.Instance.GetCellSize(),
             isEnemy,
-            friendlyFire
+            friendlyFire,
+            200
         );
 
         weaponHolderTransform.localRotation = Quaternion.Euler(gunSO.spawnRotation);
 
-        foreach (BaseAction baseAction in baseActionArray) {
-            if (baseAction is ShootAction shootAction) {
-                shootAction.SetGun(gun);
+        //foreach (BaseAction baseAction in baseActionArray) {
+        //    if (baseAction is ShootAction shootAction) {
+        //        shootAction.SetGun(gun);
 
-                break;
-            }
-        }
+        //        break;
+        //    }
+
+        //    if (baseAction is ReloadAction reloadAction) {
+        //        reloadAction.SetGun(gun);
+
+        //        break;
+        //    }
+        //}
     }
 
     private void Start() {
@@ -105,7 +108,7 @@ public partial class Unit : MonoBehaviour, IHasHealth, IDamageable, IHealable {
         GridManager.Instance.ClearUnitAtGridPosition(gridPosition);
 
         OnAnyUnitDead?.Invoke(this, EventArgs.Empty);
-        OnDead?.Invoke(this, new OnDeadEventArgs {
+        OnDead?.Invoke(this, new IDamageable.OnDeadEventArgs {
             hitPosition = hitPosition,
             hitDirection = hitDirection
         });
@@ -114,7 +117,7 @@ public partial class Unit : MonoBehaviour, IHasHealth, IDamageable, IHealable {
     }
 
     private void HealthSystem_OnDamaged(object sender, EventArgs e) {
-        OnDamaged?.Invoke(this, EventArgs.Empty);
+        OnDamaged?.Invoke(this, new IDamageable.OnDamagedEventArgs { });
     }
 
     private void HealthSystem_OnHealed(object sender, EventArgs e) {
@@ -283,11 +286,7 @@ public partial class Unit : MonoBehaviour, IHasHealth, IDamageable, IHealable {
         return healthSystem.IsFullHealth();
     }
 
-    public void Damage(float damageAmount) {
-        healthSystem.Damage(damageAmount);
-    }
-
-    public void ReceiveHit(float damageAmount, Vector3 hitPosition, Vector3 hitDirection) {
+    public void Damage(float damageAmount, Vector3? hitPosition, Vector3? hitDirection) {
         this.hitPosition = hitPosition;
         this.hitDirection = hitDirection;
 

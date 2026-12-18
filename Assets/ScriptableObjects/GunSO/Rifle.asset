@@ -16,9 +16,11 @@ MonoBehaviour:
   gunName: Rifle
   modelPrefab: {fileID: 5678514849244208471, guid: 8f01cd01951afeb49b2f95a0ef9d38d5, type: 3}
   spawnRotation: {x: 0, y: 0, z: 0}
-  modelPosition: {x: 0, y: -0.1, z: 0.25}
+  modelPosition: {x: 0, y: -0.07, z: 0.26}
   modelScale: {x: 0.8, y: 0.8, z: 0.8}
   idlePositionOffset: {x: 0.32, y: 0.06, z: 0.01}
   aimingPositionOffset: {x: 0.07, y: 0.08, z: 0.1}
-  shootConfigurationSO: {fileID: 11400000, guid: da9e4e3af2b012045b605260122c717f, type: 2}
-  trailConfigurationSO: {fileID: 11400000, guid: a825e6e5f8b15364989ea15d5810648c, type: 2}
+  ammoConfigSO: {fileID: 11400000, guid: 976ed45a190d6cb4aa6f4ae6420148db, type: 2}
+  damageConfigSO: {fileID: 11400000, guid: 62b5b3ededd1ad74a8a99148c1bf72e1, type: 2}
+  shootConfigSO: {fileID: 11400000, guid: da9e4e3af2b012045b605260122c717f, type: 2}
+  trailConfigSO: {fileID: 11400000, guid: a825e6e5f8b15364989ea15d5810648c, type: 2}

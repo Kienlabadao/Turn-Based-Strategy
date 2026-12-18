@@ -8,7 +8,7 @@ public partial class BulletSpawnManager : MonoBehaviour {
     private const int BULLET_POOL_INITIAL_SIZE = 10;
     private const int BULLET_POOL_MAX_SIZE = 30;
 
-    private PrefabPool<BulletProjectileNew> bulletPool;
+    private PrefabPool<BulletProjectile> bulletPool;
 
     private void Awake() {
         if (Instance != null) {
@@ -18,12 +18,12 @@ public partial class BulletSpawnManager : MonoBehaviour {
     }
 
     private void Start() {
-        bulletPool = new PrefabPool<BulletProjectileNew>(
+        bulletPool = new PrefabPool<BulletProjectile>(
             createFunc: () => {
                 GameObject bulletGameObject = new("Bullet");
                 bulletGameObject.transform.SetParent(transform, false);
 
-                return bulletGameObject.AddComponent<BulletProjectileNew>();
+                return bulletGameObject.AddComponent<BulletProjectile>();
             },
             initialSize: BULLET_POOL_INITIAL_SIZE,
             maxSize: BULLET_POOL_MAX_SIZE,
@@ -35,7 +35,7 @@ public partial class BulletSpawnManager : MonoBehaviour {
         bulletPool?.Clear();
     }
 
-    public BulletProjectileNew SpawnBullet(
+    public BulletProjectile SpawnBullet(
         GunSO gunSO,
         Vector3 startPoint,
         Vector3 endPoint,
@@ -43,7 +43,7 @@ public partial class BulletSpawnManager : MonoBehaviour {
         bool isShooterEnemy,
         bool friendlyFire
     ) {
-        BulletProjectileNew bullet = bulletPool.Get();
+        BulletProjectile bullet = bulletPool.Get();
 
         bullet.Initialize(
             gunSO,

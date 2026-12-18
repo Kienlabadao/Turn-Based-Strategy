@@ -18,4 +18,4 @@ MonoBehaviour:
   invalidInRangeGridColor: {r: 0.54901963, g: 0, b: 0, a: 0.5882353}
   highlightInvalidInRangeGrid: 0
   baseActionPointsCost: 2
-  sortOrder: 3
+  sortOrder: 4

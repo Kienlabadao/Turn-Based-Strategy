@@ -1,21 +1,23 @@
+using System;
 using UnityEngine;
 
 [RequireComponent(typeof(Animator))]
 public class UnitAnimator : MonoBehaviour {
     private const string IS_WALKING = "IsWalking";
-    private const string AIM = "Aim";
-    private const string SHOOT = "Shoot";
-    private const string RELOAD = "Reload";
     private const string SHOOT_SPEED_MULTIPLIER = "ShootSpeedMultiplier";
-    private const string RELOADING_SPEED_MULTIPLIER = "ReloadingSpeedMultiplier";
+    private const string IS_AIMING = "IsAiming";
+    private const string IS_SHOOTING = "IsShooting";
+    private const string IS_RELOADING = "IsReloading";
 
     [SerializeField] private Unit unit;
+    [SerializeField] private UnitRigAnimator unitRigAnimator;
     [SerializeField] private AnimationClip shootAnimationClip;
     [SerializeField] private AnimationClip reloadingAnimationClip;
 
     private Animator animator;
     private MoveAction moveAction;
     private ShootAction shootAction;
+    private ReloadAction reloadAction;
     private float shootAnimationClipLength;
     private float reloadingAnimationClipLength;
 
@@ -28,11 +30,16 @@ public class UnitAnimator : MonoBehaviour {
         }
 
         if (unit.TryGetComponent<ShootAction>(out shootAction)) {
-            shootAction.OnShootingStarted += ShootAction_OnShootingStarted;
-            shootAction.OnReloadingStarted += ShootAction_OnReloadingStarted;
             shootAction.OnAimingStarted += ShootAction_OnAimingStarted;
+            shootAction.OnShootingStarted += ShootAction_OnShootingStarted;
+            shootAction.OnShootingEnded += ShootAction_OnShootingEnded;
 
             shootAnimationClipLength = shootAnimationClip.length;
+        }
+
+        if (unit.TryGetComponent<ReloadAction>(out reloadAction)) {
+            reloadAction.OnReloadingStarted += ReloadAction_OnReloadingStarted;
+
             reloadingAnimationClipLength = reloadingAnimationClip.length;
         }
     }
@@ -41,11 +48,16 @@ public class UnitAnimator : MonoBehaviour {
         if (moveAction != null) {
             moveAction.OnStartedMoving -= MoveAction_OnStartedMoving;
             moveAction.OnStoppedMoving -= MoveAction_OnStoppedMoving;
-            shootAction.OnAimingStarted -= ShootAction_OnAimingStarted;
         }
 
         if (shootAction != null) {
+            shootAction.OnAimingStarted -= ShootAction_OnAimingStarted;
             shootAction.OnShootingStarted -= ShootAction_OnShootingStarted;
+            shootAction.OnShootingEnded -= ShootAction_OnShootingEnded;
+        }
+
+        if (reloadAction != null) {
+            reloadAction.OnReloadingStarted -= ReloadAction_OnReloadingStarted;
         }
     }
 
@@ -58,7 +70,9 @@ public class UnitAnimator : MonoBehaviour {
     }
 
     private void ShootAction_OnAimingStarted(object sender, System.EventArgs e) {
-        animator.SetTrigger(AIM);
+        animator.SetBool(IS_SHOOTING, true);
+
+        unitRigAnimator.HandleOnAimingStarted();
     }
 
     private void ShootAction_OnShootingStarted(
@@ -68,16 +82,27 @@ public class UnitAnimator : MonoBehaviour {
         float speed = shootAnimationClipLength / e.recoilDuration;
 
         animator.SetFloat(SHOOT_SPEED_MULTIPLIER, speed);
-        animator.SetTrigger(SHOOT);
     }
 
-    private void ShootAction_OnReloadingStarted(
-        object sender,
-        ShootAction.OnReloadingStartedEventArgs e
-    ) {
-        float speed = reloadingAnimationClipLength / e.reloadingDuration;
+    private void ShootAction_OnShootingEnded(object sender, EventArgs e) {
+        animator.SetBool(IS_SHOOTING, false);
 
-        animator.SetFloat(RELOADING_SPEED_MULTIPLIER, speed);
-        animator.SetTrigger(RELOAD);
+        unitRigAnimator.HandleOnShootingEnded();
+    }
+
+    private void ReloadAction_OnReloadingStarted(
+        object sender,
+        ReloadAction.OnReloadingStartedEventArgs e
+    ) {
+        animator.SetBool(IS_RELOADING, true);
+
+        unitRigAnimator.HandleOnReloadingStarted(
+            reloadingAnimationClipLength / e.reloadingDuration,
+            e.onSlidePulledAction,
+            () => {
+                animator.SetBool(IS_RELOADING, false);
+
+                e.onReloadingAnimationCompletedAction?.Invoke();
+            });
     }
 }

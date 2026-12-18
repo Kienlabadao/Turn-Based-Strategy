@@ -20,5 +20,7 @@ MonoBehaviour:
   modelScale: {x: 1, y: 1, z: 1}
   idlePositionOffset: {x: 0, y: 0, z: 0}
   aimingPositionOffset: {x: 0, y: 0, z: 0}
-  shootConfigurationSO: {fileID: 11400000, guid: ff33f4ab5616fe74f97354030297b7a2, type: 2}
-  trailConfigurationSO: {fileID: 11400000, guid: a8bc03746cbf56640b19b3024f1de490, type: 2}
+  ammoConfigSO: {fileID: 11400000, guid: e75a9f242f21853498bd5e41ee90c8eb, type: 2}
+  damageConfigSO: {fileID: 11400000, guid: bee307909308a2940819f2d7494a2ec9, type: 2}
+  shootConfigSO: {fileID: 11400000, guid: ff33f4ab5616fe74f97354030297b7a2, type: 2}
+  trailConfigSO: {fileID: 11400000, guid: a8bc03746cbf56640b19b3024f1de490, type: 2}

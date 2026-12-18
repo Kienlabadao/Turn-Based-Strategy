@@ -19,12 +19,7 @@ public class ActionCameraHandler : MonoBehaviour {
     }
 
     private void BaseAction_OnAnyActionCompleted(object sender, System.EventArgs e) {
-        switch (sender) {
-            case ShootAction _:
-                HideActionCinemachineCamera();
-
-                break;
-        }
+        HideActionCinemachineCamera();
     }
 
     private void BaseAction_OnAnyActionStarted(
@@ -33,6 +28,10 @@ public class ActionCameraHandler : MonoBehaviour {
     ) {
         switch (sender) {
             case ShootAction _:
+                ShowActionCinemachineCamera(e.unit.GetFirstPersonShootingCameraViewPositionTransform());
+
+                break;
+            case ReloadAction _:
                 ShowActionCinemachineCamera(e.unit.GetFirstPersonShootingCameraViewPositionTransform());
 
                 break;

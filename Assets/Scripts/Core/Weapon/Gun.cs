@@ -6,7 +6,10 @@ public class Gun : MonoBehaviour {
     private float maxRange;
     private bool isShooterEnemy;
     private bool friendlyFire;
+    private int clipSize;
     private float recoilCooldownTimer = 0f;
+    private int currentAmmo;
+    private int currentClipAmmo;
 
     private void Update() {
         if (recoilCooldownTimer > 0f) {
@@ -15,8 +18,9 @@ public class Gun : MonoBehaviour {
     }
 
     public bool TryShoot(Vector3 targetPosition) {
-        if (recoilCooldownTimer <= 0f) {
-            recoilCooldownTimer = gunSO.shootConfigurationSO.fireRate;
+        if (currentClipAmmo > 0 && recoilCooldownTimer <= 0f) {
+            recoilCooldownTimer = gunSO.shootConfigSO.fireRate;
+            currentClipAmmo--;
 
             Vector3 shootPosition = gunModel.GetShootPositionTransform().position;
             Vector3 shootDirection = (targetPosition - shootPosition).normalized;
@@ -26,7 +30,7 @@ public class Gun : MonoBehaviour {
                 shootDirection,
                 out RaycastHit hit,
                 maxRange,
-                gunSO.shootConfigurationSO.hitLayerMask
+                gunSO.shootConfigSO.hitLayerMask
             )) {
                 BulletSpawnManager.Instance.SpawnBullet(
                     gunSO,
@@ -53,6 +57,27 @@ public class Gun : MonoBehaviour {
         }
     }
 
+    public bool TryReload(out int reloadAmount) {
+        reloadAmount = 0;
+
+        if (CanReload()) {
+            int maxReloadAmount = Mathf.Min(clipSize, currentAmmo);
+            int remainingClipCapacity = clipSize - currentClipAmmo;
+            reloadAmount = Mathf.Min(remainingClipCapacity, maxReloadAmount);
+
+            currentClipAmmo += reloadAmount;
+            currentAmmo -= reloadAmount;
+            Debug.Log("Reload! CurrentAmmo: " + currentAmmo);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public bool CanReload() {
+        return currentClipAmmo < clipSize && currentAmmo > 0;
+    }
+
     public GunSO GetGunSO() {
         return gunSO;
     }
@@ -65,12 +90,22 @@ public class Gun : MonoBehaviour {
         return maxRange;
     }
 
+    public void SetCurrentAmmo(int currentAmmo) {
+        this.currentAmmo = currentAmmo;
+    }
+
+    public int GetCurrentAmmo() {
+        return currentAmmo;
+    }
+
     public static Gun Spawn(
         GunSO gunSO,
         Transform parent,
         int cellSize,
         bool isShooterEnemy,
-        bool friendlyFire
+        bool friendlyFire,
+        int currentAmmo,
+        int? currentClipAmmo = null
     ) {
         GameObject gameObject = new(gunSO.gunName);
         gameObject.transform.SetParent(parent, false);
@@ -85,9 +120,14 @@ public class Gun : MonoBehaviour {
         gun.gunModel.transform.localScale = gunSO.modelScale;
 
         gun.gunSO = gunSO;
-        gun.maxRange = gunSO.shootConfigurationSO.maxRangeInGrid * (float)cellSize;
+        gun.maxRange = gunSO.shootConfigSO.maxRangeInGrid * (float)cellSize;
         gun.isShooterEnemy = isShooterEnemy;
         gun.friendlyFire = friendlyFire;
+
+        gun.clipSize = gunSO.ammoConfigSO.clipSize;
+        gun.currentAmmo = currentAmmo;
+        currentClipAmmo ??= gun.clipSize;
+        gun.currentClipAmmo = Mathf.Clamp(currentClipAmmo.Value, 0, gun.clipSize);
 
         return gun;
     }

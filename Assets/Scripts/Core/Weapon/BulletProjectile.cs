@@ -1,121 +1,117 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
-[RequireComponent(typeof(Rigidbody))]
 public class BulletProjectile : MonoBehaviour {
-    public event EventHandler<OnUnitHitEventArgs> OnUnitHit;
-    public class OnUnitHitEventArgs : EventArgs {
-        public Unit hitUnit;
-    }
-
-    [SerializeField] private ParticleSystem bulletHitVfxPrefab;
-    [SerializeField] private LayerMask hitLayerMask;
-    [SerializeField] private float bulletRadius = .01f;
-    [SerializeField] private float moveSpeed = 200f;
-    [SerializeField] private float hitPositionOffsetDistance = .5f;
-    [SerializeField] private float despawnTimerMax = 2f;
-    [SerializeField] private float hitDespawnTimerMax = .2f;
-
-    private Rigidbody rigidbody;
-    private Vector3 moveDirection;
-    private float despawnTimer;
-    private float baseDamage;
-    private bool isInitialized;
-    private bool isShooterUnitEnemy;
-    private bool isDespawning = false;
+    private TrailRenderer trailRenderer;
+    private GunSO gunSO;
+    private Vector3 startPoint;
+    private Vector3 endPoint;
+    private RaycastHit hit;
+    private bool isShooterEnemy;
     private bool friendlyFire;
+    private Action onDespawnAction;
+    private float bulletSpeed;
+    private Vector3 bulletDirection;
+    private float trailDuration;
+    private float distance;
+    private float remainingDistance;
 
     private void Awake() {
-        rigidbody = GetComponent<Rigidbody>();
+        trailRenderer = gameObject.AddComponent<TrailRenderer>();
 
-        despawnTimer = despawnTimerMax;
+        trailRenderer.emitting = false;
+        trailRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
     }
 
-    private void Update() {
-        if (isInitialized) {
-            HandleDespawn();
+    private IEnumerator HandleMovement() {
+        transform.position = startPoint;
+
+        yield return null;
+
+        trailRenderer.emitting = true;
+
+        distance = Vector3.Distance(startPoint, endPoint);
+        remainingDistance = distance;
+
+        while (remainingDistance > 0f) {
+            transform.position = Vector3.Lerp(
+                startPoint,
+                endPoint,
+                Mathf.Clamp01(1 - (remainingDistance / distance))
+            );
+
+            remainingDistance -= bulletSpeed * Time.deltaTime;
+
+            yield return null;
         }
-    }
 
-    private void FixedUpdate() {
-        if (isInitialized && !isDespawning) {
-            HandleMovement();
-        }
-    }
+        transform.position = endPoint;
 
-    private void HandleMovement() {
-        float distance = moveSpeed * Time.fixedDeltaTime;
-        bool isHit = false;
+        if (hit.collider != null) {
+            Debug.Log(hit);
 
-        if (Physics.SphereCast(
-            transform.position,
-            bulletRadius,
-            moveDirection,
-            out RaycastHit hit,
-            distance,
-            hitLayerMask
-        )) {
             if (hit.collider.TryGetComponent(out IDamageable damageable)) {
                 if (damageable is Unit unit) {
-                    if (unit.IsEnemy() != isShooterUnitEnemy || friendlyFire) {
-                        isHit = true;
-
-                        OnUnitHit?.Invoke(this, new OnUnitHitEventArgs {
-                            hitUnit = unit
-                        });
-
-                        unit.ReceiveHit(GetDamage(), hit.point, moveDirection);
+                    if (unit.IsEnemy() != isShooterEnemy || friendlyFire) {
+                        Damage(unit);
                     }
                 } else {
-                    isHit = true;
-
-                    damageable.Damage(GetDamage());
+                    Damage(damageable);
                 }
-            } else {
-                isHit = true;
             }
         }
 
-        if (isHit) {
-            isDespawning = true;
-            despawnTimer = hitDespawnTimerMax;
+        yield return new WaitForSeconds(trailDuration);
+        yield return null;
 
-            Vector3 hitPosition = hit.point + moveDirection * hitPositionOffsetDistance;
-            rigidbody.MovePosition(hitPosition);
+        trailRenderer.emitting = false;
 
-            Instantiate(bulletHitVfxPrefab, hitPosition, Quaternion.identity);
-        } else {
-            rigidbody.MovePosition(rigidbody.position + moveDirection * distance);
-        }
+        onDespawnAction?.Invoke();
     }
 
-    private void HandleDespawn() {
-        despawnTimer -= Time.deltaTime;
-
-        if (despawnTimer <= 0f) {
-            Despawn();
-        }
+    private void Damage(IDamageable damageable) {
+        damageable.Damage(
+            gunSO.damageConfigSO.GetDamage(distance),
+            hit.point,
+            bulletDirection
+        );
     }
 
-    private float GetDamage() {
-        return baseDamage;
-    }
-
-    private void Despawn() {
-        Destroy(gameObject);
+    private void InitializeTrail(TrailConfigSO trailConfigSO) {
+        trailRenderer.colorGradient = trailConfigSO.gradientColor;
+        trailRenderer.material = trailConfigSO.material;
+        trailRenderer.widthCurve = trailConfigSO.widthCurve;
+        trailRenderer.time = trailConfigSO.duration;
+        trailRenderer.minVertexDistance = trailConfigSO.minVertexDistance;
     }
 
     public void Initialize(
-        Vector3 shootPosition,
-        float baseDamage,
-        bool isShooterUnitEnemy,
-        bool friendlyFire = false
+        GunSO gunSO,
+        Vector3 startPoint,
+        Vector3 endPoint,
+        RaycastHit hit,
+        bool isShooterEnemy,
+        bool friendlyFire,
+        Action onDespawnAction
     ) {
-        this.baseDamage = baseDamage;
-        this.isShooterUnitEnemy = isShooterUnitEnemy;
-        this.friendlyFire = friendlyFire;
-        moveDirection = (shootPosition - transform.position).normalized;
+        ShootConfigSO shootConfigSO = gunSO.shootConfigSO;
+        TrailConfigSO trailConfigSO = gunSO.trailConfigSO;
 
-        isInitialized = true;
+        this.gunSO = gunSO;
+        this.startPoint = startPoint;
+        this.endPoint = endPoint;
+        this.hit = hit;
+        this.isShooterEnemy = isShooterEnemy;
+        this.friendlyFire = friendlyFire;
+        this.onDespawnAction = onDespawnAction;
+
+        bulletSpeed = shootConfigSO.bulletSpeed;
+        trailDuration = trailConfigSO.duration;
+        bulletDirection = (endPoint - startPoint).normalized;
+
+        InitializeTrail(trailConfigSO);
+
+        StartCoroutine(HandleMovement());
     }
 }

@@ -9,7 +9,7 @@ public class UnitVisual : MonoBehaviour {
         unit.OnDead += Unit_OnDead;
     }
 
-    private void Unit_OnDead(object sender, Unit.OnDeadEventArgs e) {
+    private void Unit_OnDead(object sender, IDamageable.OnDeadEventArgs e) {
         if (e.hitPosition.HasValue && e.hitDirection.HasValue) {
             RagdollSpawnerManager.Instance.SpawnRagdollWithForce(
                 unitRagdollPrefab,
