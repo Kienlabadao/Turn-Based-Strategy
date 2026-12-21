@@ -2,22 +2,33 @@ using UnityEngine;
 using UnityEngine.Animations.Rigging;
 
 public class UnitRigWeaponLayer : RigConstraintLayer {
-    [SerializeField] private Transform weaponConstraints;
-
-    private MultiPositionConstraint weaponConstraintsMultiPositionConstraint;
+    [SerializeField] private MultiPositionConstraint weaponHolderBaseConstraint;
+    [SerializeField] private MultiAimConstraint weaponHolderAimConstraint;
+    [SerializeField] private MultiParentConstraint weaponHolderParentConstraint;
+    [SerializeField] private MultiParentConstraint rangedWeaponConstraint;
 
     protected override void Awake() {
         base.Awake();
-
-        weaponConstraintsMultiPositionConstraint =
-            weaponConstraints.GetComponent<MultiPositionConstraint>();
     }
 
-    public void SetOffset(Vector3 offset) {
-        ModifyMultiPositionConstraintData(weaponConstraintsMultiPositionConstraint, data => {
-            data.offset = offset;
+    public void SetAimFollowTarget(Transform targetTransform, float weight = 1f) {
+        ModifyMultiAimConstraintData(weaponHolderAimConstraint, data => {
+            return ModifyMultiAimConstraintSourceObjects(data, (sourceObjects) => {
+                sourceObjects.Clear();
+                sourceObjects.Add(new WeightedTransform(targetTransform, weight));
 
-            return data;
+                return sourceObjects;
+            });
+        });
+    }
+
+    public void ClearAimFollowTarget() {
+        ModifyMultiAimConstraintData(weaponHolderAimConstraint, data => {
+            return ModifyMultiAimConstraintSourceObjects(data, (sourceObjects) => {
+                sourceObjects.Clear();
+
+                return sourceObjects;
+            });
         });
     }
 }

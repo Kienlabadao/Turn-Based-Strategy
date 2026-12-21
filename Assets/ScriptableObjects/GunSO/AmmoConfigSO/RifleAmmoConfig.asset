@@ -13,3 +13,4 @@ MonoBehaviour:
   m_Name: RifleAmmoConfig
   m_EditorClassIdentifier: Assembly-CSharp::AmmoConfigSO
   clipSize: 30
+  reloadDuration: 3

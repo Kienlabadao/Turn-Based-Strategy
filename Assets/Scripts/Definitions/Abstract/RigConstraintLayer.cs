@@ -4,8 +4,6 @@ using UnityEngine.Animations.Rigging;
 
 [RequireComponent(typeof(Rig))]
 public abstract class RigConstraintLayer : MonoBehaviour {
-    [SerializeField] private RigBuilder rigBuilder;
-
     protected Rig rig;
 
     protected virtual void Awake() {
@@ -21,8 +19,6 @@ public abstract class RigConstraintLayer : MonoBehaviour {
         data = modifyData(data);
 
         multiAimConstraint.data = data;
-
-        RebuildRig();
     }
 
     protected MultiAimConstraintData ModifyMultiAimConstraintSourceObjects(
@@ -43,8 +39,6 @@ public abstract class RigConstraintLayer : MonoBehaviour {
         data = modifyData(data);
 
         multiPositionConstraint.data = data;
-
-        RebuildRig();
     }
 
     protected void ModifyTwoBoneIKConstraintData(
@@ -56,12 +50,6 @@ public abstract class RigConstraintLayer : MonoBehaviour {
         data = modifyData(data);
 
         twoBoneIKConstraint.data = data;
-
-        RebuildRig();
-    }
-
-    protected void RebuildRig() {
-        rigBuilder.Build();
     }
 
     public void SetWeight(float weight) {

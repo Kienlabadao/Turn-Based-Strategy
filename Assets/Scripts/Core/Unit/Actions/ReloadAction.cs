@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 
 public class ReloadAction : BaseAction {
+    private const float AIM_POSITION_FORWARD_OFFSET = 2f;
+
     public event EventHandler<OnReloadingStartedEventArgs> OnReloadingStarted;
     public class OnReloadingStartedEventArgs : EventArgs {
         public float reloadingDuration;
@@ -57,6 +59,11 @@ public class ReloadAction : BaseAction {
 
     public override void TakeAction(GridPosition _, Action onActionComplete) {
         isReloaded = false;
+
+        UnitAimPointHandler.Instance.SetPosition(
+            unit.GetShotPositionTransform().position +
+            transform.forward * AIM_POSITION_FORWARD_OFFSET
+        );
 
         OnReloadingStarted?.Invoke(this, new OnReloadingStartedEventArgs {
             reloadingDuration = gun.GetGunSO().ammoConfigSO.reloadDuration,

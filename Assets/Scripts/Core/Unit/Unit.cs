@@ -68,22 +68,6 @@ public partial class Unit : MonoBehaviour, IHasHealth, IDamageable, IHealable {
             friendlyFire,
             200
         );
-
-        weaponHolderTransform.localRotation = Quaternion.Euler(gunSO.spawnRotation);
-
-        //foreach (BaseAction baseAction in baseActionArray) {
-        //    if (baseAction is ShootAction shootAction) {
-        //        shootAction.SetGun(gun);
-
-        //        break;
-        //    }
-
-        //    if (baseAction is ReloadAction reloadAction) {
-        //        reloadAction.SetGun(gun);
-
-        //        break;
-        //    }
-        //}
     }
 
     private void Start() {
@@ -307,10 +291,6 @@ public partial class Unit : MonoBehaviour, IHasHealth, IDamageable, IHealable {
 
     public Gun GetCurrentGun() {
         return gun;
-    }
-
-    public GunSO GetCurrentGunSO() {
-        return gunSO;
     }
 
     public Transform GetShotPositionTransform() {

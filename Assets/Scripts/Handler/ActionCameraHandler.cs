@@ -1,8 +1,17 @@
+using System;
 using Unity.Cinemachine;
 using UnityEngine;
 
 public class ActionCameraHandler : MonoBehaviour {
+    private enum CameraPerspective {
+        FirstPerson,
+        ThirdPerson
+    }
+
     [SerializeField] private CinemachineCamera actionCinemachineCamera;
+    [SerializeField]
+    private CameraPerspective cameraPerspective
+        = CameraPerspective.FirstPerson;
 
     private void Awake() {
         BaseAction.OnAnyActionStarted += BaseAction_OnAnyActionStarted;
@@ -26,13 +35,21 @@ public class ActionCameraHandler : MonoBehaviour {
         object sender,
         BaseAction.OnAnyActionStartedEventArgs e
     ) {
+        Transform followTransform = cameraPerspective switch {
+            CameraPerspective.FirstPerson => e.unit.GetFirstPersonShootingCameraViewPositionTransform(),
+            CameraPerspective.ThirdPerson => e.unit.GetThirdPersonShootingCameraViewPositionTransform(),
+            _ => throw new NotImplementedException(
+                $"CameraPerspective {cameraPerspective} not implemented!"
+            ),
+        };
+
         switch (sender) {
             case ShootAction _:
-                ShowActionCinemachineCamera(e.unit.GetFirstPersonShootingCameraViewPositionTransform());
+                ShowActionCinemachineCamera(followTransform);
 
                 break;
             case ReloadAction _:
-                ShowActionCinemachineCamera(e.unit.GetFirstPersonShootingCameraViewPositionTransform());
+                ShowActionCinemachineCamera(followTransform);
 
                 break;
         }

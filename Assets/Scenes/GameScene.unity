@@ -3253,6 +3253,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraManager
   actionCinemachineCamera: {fileID: 1275200817}
+  cameraPerspective: 0
 --- !u!1 &658507003
 GameObject:
   m_ObjectHideFlags: 0
@@ -9375,6 +9376,10 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 1088002788185163382, guid: 8d1730986e47df84a92b319eb503a25d, type: 3}
+      propertyPath: m_Weight
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 1242649591440657342, guid: 8d1730986e47df84a92b319eb503a25d, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -9493,6 +9498,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4879371619255560335, guid: 8d1730986e47df84a92b319eb503a25d, type: 3}
       propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5256723305041769908, guid: 8d1730986e47df84a92b319eb503a25d, type: 3}
+      propertyPath: m_Weight
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5362627755608485111, guid: 8d1730986e47df84a92b319eb503a25d, type: 3}
@@ -9627,6 +9636,10 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 7126007612346982100, guid: 8d1730986e47df84a92b319eb503a25d, type: 3}
+      propertyPath: m_WarningMessage
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 7331519658829805173, guid: 8d1730986e47df84a92b319eb503a25d, type: 3}
       propertyPath: m_Data.m_SourceObjects.m_Length
       value: 1
@@ -9642,6 +9655,18 @@ PrefabInstance:
     - target: {fileID: 7590163973525824262, guid: 8d1730986e47df84a92b319eb503a25d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 4.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7752838230758004423, guid: 8d1730986e47df84a92b319eb503a25d, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7752838230758004423, guid: 8d1730986e47df84a92b319eb503a25d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7752838230758004423, guid: 8d1730986e47df84a92b319eb503a25d, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 8388508258336605418, guid: 8d1730986e47df84a92b319eb503a25d, type: 3}
       propertyPath: m_AnchorMax.y
