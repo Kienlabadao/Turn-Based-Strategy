@@ -48,7 +48,7 @@ public class BulletProjectile : MonoBehaviour {
 
         transform.position = endPoint;
 
-        if (hit.collider != null) {
+        if (hit.collider) {
             Debug.Log(hit);
 
             if (hit.collider.TryGetComponent(out IDamageable damageable)) {

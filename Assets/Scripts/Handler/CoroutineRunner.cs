@@ -7,8 +7,10 @@ public partial class CoroutineRunner : MonoBehaviour {
     public static CoroutineRunner Instance { get; private set; }
 
     private void Awake() {
-        if (Instance != null) {
-            Debug.LogError("There is more than one CoroutineRunner instance!");
+        if (Instance && Instance != this) {
+            Debug.LogError($"There is more than one CoroutineRunner instance! {transform} - {Instance}");
+            Destroy(gameObject);
+            return;
         }
         Instance = this;
     }

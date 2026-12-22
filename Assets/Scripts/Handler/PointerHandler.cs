@@ -12,7 +12,7 @@ public partial class PointerHandler : MonoBehaviour {
     private bool canGetPosition;
 
     private void Awake() {
-        if (Instance != null && Instance != this) {
+        if (Instance && Instance != this) {
             Debug.LogError($"There is more than one PointerHandler instance! {transform} - {Instance}");
             Destroy(gameObject);
             return;
@@ -27,7 +27,7 @@ public partial class PointerHandler : MonoBehaviour {
     private void HandlePosition() {
         RaycastHit raycastHit = GetRaycastHit(floorLayerMask);
 
-        if (raycastHit.collider != null) {
+        if (raycastHit.collider) {
             transform.position = raycastHit.point;
             canGetPosition = true;
         } else {
@@ -53,7 +53,7 @@ public partial class PointerHandler : MonoBehaviour {
     public bool TryGetUnit(out Unit unit) {
         RaycastHit raycastHit = GetRaycastHit(unitLayerMask);
 
-        if (raycastHit.collider != null) {
+        if (raycastHit.collider) {
             return raycastHit.collider.TryGetComponent<Unit>(out unit);
         } else {
             unit = null;

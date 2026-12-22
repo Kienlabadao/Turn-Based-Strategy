@@ -31,7 +31,7 @@ public partial class UnitActionManager : MonoBehaviour {
     private bool isBusy = false;
 
     private void Awake() {
-        if (Instance != null && Instance != this) {
+        if (Instance && Instance != this) {
             Debug.LogError($"There is more than one UnitActionManager instance! {transform} - {Instance}");
             Destroy(gameObject);
             return;
@@ -41,7 +41,7 @@ public partial class UnitActionManager : MonoBehaviour {
         BaseAction.OnAnyActionStarted += BaseAction_OnAnyActionStarted;
 
         selectedUnit = defaultSelectedUnit;
-        selectedActionSO = selectedUnit != null ?
+        selectedActionSO = selectedUnit ?
             selectedUnit.GetActionSOArray()[0] :
             null;
     }
@@ -99,7 +99,7 @@ public partial class UnitActionManager : MonoBehaviour {
     }
 
     private bool TryHandleSelectedAction() {
-        if (selectedUnit != null &&
+        if (selectedUnit &&
             PointerHandler.Instance.TryGetPositionOnFloor(out Vector3 position)
         ) {
             GridPosition gridPosition = GridManager.Instance.GetGridPosition(position);
@@ -128,7 +128,7 @@ public partial class UnitActionManager : MonoBehaviour {
         PathfindingManager.Instance.ClearAllCachedPathLists();
 
         SetSelectedActionSO(
-            selectedUnit != null ?
+            selectedUnit ?
             selectedUnit.GetActionSOArray()[0] :
             null
         );

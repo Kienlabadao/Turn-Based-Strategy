@@ -11,8 +11,10 @@ public partial class BulletSpawnManager : MonoBehaviour {
     private PrefabPool<BulletProjectile> bulletPool;
 
     private void Awake() {
-        if (Instance != null) {
-            Debug.LogError("There is more than one BulletSpawnManager instance!");
+        if (Instance && Instance != this) {
+            Debug.LogError($"There is more than one BulletSpawnManager instance! {transform} - {Instance}");
+            Destroy(gameObject);
+            return;
         }
         Instance = this;
     }

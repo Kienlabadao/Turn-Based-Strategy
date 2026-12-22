@@ -14,7 +14,7 @@ public partial class GridManager : MonoBehaviour {
     private GridSystem<GameGridCell> gameGridSystem;
 
     private void Awake() {
-        if (Instance != null && Instance != this) {
+        if (Instance && Instance != this) {
             Debug.LogError($"There is more than one GridManager instance! {transform} - {Instance}");
             Destroy(gameObject);
             return;
@@ -52,7 +52,7 @@ public partial class GridManager : MonoBehaviour {
     public bool TryGetUnitAtGridPosition(GridPosition gridPosition, out Unit unit) {
         unit = GetUnitAtGridPosition(gridPosition);
 
-        return unit != null;
+        return unit;
     }
 
     public void ClearUnitAtGridPosition(GridPosition gridPosition) {

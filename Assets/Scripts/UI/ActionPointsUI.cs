@@ -43,7 +43,7 @@ public class ActionPointsUI : MonoBehaviour {
     }
 
     private void UpdateVisibility(Unit selectedUnit) {
-        if (selectedUnit != null) {
+        if (selectedUnit) {
             Show(selectedUnit);
         } else {
             Hide();

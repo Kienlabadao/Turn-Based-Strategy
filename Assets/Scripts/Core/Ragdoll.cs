@@ -9,7 +9,7 @@ public class Ragdoll : MonoBehaviour {
         foreach (Transform child in root) {
             Transform cloneChild = clone.Find(child.name);
 
-            if (cloneChild != null) {
+            if (cloneChild) {
                 cloneChild.SetPositionAndRotation(child.position, child.rotation);
 
                 MatchAllChildTransform(child, cloneChild);
@@ -35,7 +35,7 @@ public class Ragdoll : MonoBehaviour {
             }
         }
 
-        if (closestRigidbody != null) {
+        if (closestRigidbody) {
             closestRigidbody.AddForce(
                 force,
                 ForceMode.Impulse

@@ -18,7 +18,7 @@ public partial class TurnManager : MonoBehaviour {
     private bool isPlayerTurn;
 
     private void Awake() {
-        if (Instance != null && Instance != this) {
+        if (Instance && Instance != this) {
             Debug.LogError($"There is more than one TurnManager instance! {transform} - {Instance}");
             Destroy(gameObject);
             return;

@@ -44,7 +44,7 @@ public class ActionSelectSingleUI : MonoBehaviour {
     public void SetActionSO(ActionSO actionSO) {
         this.actionSO = actionSO;
 
-        if (actionSO.sprite != null) {
+        if (actionSO.sprite) {
             actionImage.sprite = actionSO.sprite;
 
             actionImage.gameObject.SetActive(true);

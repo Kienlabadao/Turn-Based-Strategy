@@ -6,7 +6,7 @@ public partial class RagdollSpawnerManager : MonoBehaviour {
     public static RagdollSpawnerManager Instance { get; private set; }
 
     private void Awake() {
-        if (Instance != null && Instance != this) {
+        if (Instance && Instance != this) {
             Debug.LogError($"There is more than one RagdollSpawnerManager instance! {transform} - {Instance}");
             Destroy(gameObject);
             return;

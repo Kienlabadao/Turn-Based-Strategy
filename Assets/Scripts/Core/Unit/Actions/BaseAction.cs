@@ -60,6 +60,6 @@ public abstract partial class BaseAction : MonoBehaviour {
     }
 
     public ActionSO GetActionSO() {
-        return actionSO != null ? actionSO : GetActionSORef();
+        return actionSO ? actionSO : GetActionSORef();
     }
 }

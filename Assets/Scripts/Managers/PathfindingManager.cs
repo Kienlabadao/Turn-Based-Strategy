@@ -20,7 +20,7 @@ public partial class PathfindingManager : MonoBehaviour {
     private GridSystem<PathNode> pathNodeGridSystem;
 
     private void Awake() {
-        if (Instance != null && Instance != this) {
+        if (Instance && Instance != this) {
             Debug.LogError($"There is more than one GridManager instance! {transform} - {Instance}");
             Destroy(gameObject);
             return;

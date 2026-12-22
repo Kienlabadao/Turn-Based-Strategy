@@ -13,7 +13,7 @@ public class GameGridCell : GridCell {
     }
 
     public void SetUnit(Unit unit) {
-        if (this.unit != null) {
+        if (this.unit) {
             throw new InvalidOperationException(
                 $"Cannot set unit at grid object {this} because a unit is already assigned."
             );
@@ -39,10 +39,10 @@ public class GameGridCell : GridCell {
     }
 
     public bool HasUnit() {
-        return unit != null;
+        return unit;
     }
 
     public override string ToString() {
-        return $"{base.ToString()}{(unit != null ? $"\n{unit}" : null)}";
+        return $"{base.ToString()}{(unit ? $"\n{unit}" : null)}";
     }
 }

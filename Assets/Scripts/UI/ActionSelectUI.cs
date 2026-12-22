@@ -64,7 +64,7 @@ public class ActionSelectUI : MonoBehaviour {
     }
 
     private void UpdateVisibility(Unit selectedUnit, ActionSO selectedActionSO) {
-        if (selectedUnit != null) {
+        if (selectedUnit) {
             Show(selectedUnit, selectedActionSO);
         } else {
             Hide();

@@ -63,7 +63,7 @@ public class GameGridObject : GridObject<GameGridCell> {
         Unit selectedUnit,
         ActionSO selectedActionSO
     ) {
-        if (selectedUnit != null) {
+        if (selectedUnit) {
             GridPosition gridPosition = gridCell.GetGridPosition();
             List<GridPosition> inRangeGridPositionList = selectedUnit.GetInRangeGridPositionList(selectedActionSO);
             List<GridPosition> validGridPositionList = selectedUnit.GetValidActionGridPositionList(selectedActionSO);

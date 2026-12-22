@@ -26,7 +26,7 @@ public partial class TooltipUI : MonoBehaviour {
     private bool isTimerActive = false;
 
     private void Awake() {
-        if (Instance != null && Instance != this) {
+        if (Instance && Instance != this) {
             Debug.LogError("There is more than one TooltipUI instance!");
         }
         Instance = this;

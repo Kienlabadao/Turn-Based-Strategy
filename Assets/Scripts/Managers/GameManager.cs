@@ -8,7 +8,7 @@ public partial class GameManager : MonoBehaviour {
     [SerializeField] private GameReferencesSO gameReferencesSO;
 
     private void Awake() {
-        if (Instance != null && Instance != this) {
+        if (Instance && Instance != this) {
             Debug.LogError($"There is more than one GameManager instance! {transform} - {Instance}");
             Destroy(gameObject);
             return;
